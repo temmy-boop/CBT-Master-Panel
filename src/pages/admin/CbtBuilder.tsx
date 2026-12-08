@@ -5,7 +5,7 @@ import { Download, Plus, Save, Trash2, Upload } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Alert, Badge, Button, Card, Field, Input, Spinner } from '@/components/ui';
 import { Flash } from '@/components/ui/Flash';
-import { CLASS_OPTIONS } from '@/pages/apply/fields';
+// CLASS_OPTIONS kept for backward compatibility; general CBT uses empty class filtering
 
 interface Question {
   id: string;
@@ -19,7 +19,7 @@ interface Exam {
   id: string;
   title: string;
   subject: string | null;
-  purpose: 'ADMISSION' | 'RECRUITMENT';
+  purpose: 'JAMB' | 'NECO' | 'WAEC' | 'COMMON_ENTRANCE' | 'RECRUITMENT' | 'GENERIC';
   job_opening_id: string | null;
   class_level: string | null;
   duration: number;
@@ -50,9 +50,9 @@ export default function CbtBuilder() {
   const [form, setForm] = useState({
     title: '',
     subject: '',
-    purpose: 'ADMISSION' as 'ADMISSION' | 'RECRUITMENT',
+    purpose: 'GENERIC' as 'JAMB' | 'NECO' | 'WAEC' | 'COMMON_ENTRANCE' | 'RECRUITMENT' | 'GENERIC',
     job_opening_id: '',
-    class_level: 'JSS 1',
+    class_level: '',
     duration: '45',
     total_marks: '100',
     pass_mark: '50',
@@ -119,11 +119,12 @@ export default function CbtBuilder() {
 
       // If the whole file belongs to one class, adopt it. Otherwise keep only
       // the rows for the class selected in the form.
+      // Class filtering only applies to ADMISSION purpose; other CBT types (JAMB, NECO, WAEC, etc.) use all questions.
       const classes = Array.from(new Set(parsed.map((q) => q.class).filter(Boolean)));
-      let targetClass = form.purpose === 'ADMISSION' ? form.class_level.trim() : '';
+      let targetClass = '';
       const singleClass = classes[0];
 
-      if (form.purpose === 'ADMISSION' && classes.length === 1 && singleClass) {
+      if (classes.length === 1 && singleClass) {
         targetClass = singleClass;
         setForm((prev) => ({ ...prev, class_level: singleClass }));
       }
@@ -143,7 +144,7 @@ export default function CbtBuilder() {
 
       const skipped = parsed.length - mapped.length;
       const targetLabel =
-        targetClass || (form.purpose === 'RECRUITMENT' ? 'this vacancy' : 'all classes');
+        targetClass || (form.purpose === 'RECRUITMENT' ? 'this vacancy' : form.purpose === 'GENERIC' ? 'all subjects' : 'all classes');
       setNotice(
         `Imported ${mapped.length} question${mapped.length === 1 ? '' : 's'} for ${targetLabel}.${
           skipped > 0
@@ -206,7 +207,7 @@ export default function CbtBuilder() {
       setError(null);
       setNotice('Examination saved.');
       setEditing(null);
-      setForm({ title: '', subject: '', purpose: 'ADMISSION', job_opening_id: '', class_level: 'JSS 1', duration: '45', total_marks: '100', pass_mark: '50', status: 'Draft' });
+      setForm({ title: '', subject: '', purpose: 'GENERIC', job_opening_id: '', class_level: '', duration: '45', total_marks: '100', pass_mark: '50', status: 'Draft' });
       setQuestions([]);
       queryClient.invalidateQueries({ queryKey: ['admin', 'exams'] });
     },
@@ -227,7 +228,7 @@ export default function CbtBuilder() {
     setForm({
       title: exam.title,
       subject: exam.subject ?? '',
-      purpose: exam.purpose ?? 'ADMISSION',
+      purpose: exam.purpose ?? 'GENERIC',
       job_opening_id: exam.job_opening_id ?? '',
       class_level: exam.class_level ?? '',
       duration: String(exam.duration),
@@ -281,13 +282,17 @@ export default function CbtBuilder() {
               onChange={(e) =>
                 setForm({
                   ...form,
-                  purpose: e.target.value as 'ADMISSION' | 'RECRUITMENT',
+                  purpose: e.target.value as 'JAMB' | 'NECO' | 'WAEC' | 'COMMON_ENTRANCE' | 'RECRUITMENT' | 'GENERIC',
                   job_opening_id: '',
                 })
               }
             >
-              <option value="ADMISSION">Admission</option>
-              <option value="RECRUITMENT">Recruitment</option>
+              <option value="JAMB">JAMB</option>
+              <option value="NECO">NECO</option>
+              <option value="WAEC">WAEC</option>
+              <option value="COMMON_ENTRANCE">Common Entrance</option>
+              <option value="RECRUITMENT">Jobs Recruitment</option>
+              <option value="GENERIC">Generic CBT</option>
             </select>
           </Field>
           {form.purpose === 'RECRUITMENT' ? (
@@ -315,7 +320,7 @@ export default function CbtBuilder() {
                 onChange={(e) => setForm({ ...form, class_level: e.target.value })}
               >
                 <option value="">All classes</option>
-                {CLASS_OPTIONS.map((option) => (
+                {['JSS 1', 'JSS 2', 'JSS 3', 'SSS 1', 'SSS 2'].map((option) => (
                   <option key={option} value={option}>{option}</option>
                 ))}
               </select>

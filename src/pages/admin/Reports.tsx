@@ -151,7 +151,7 @@ export default function Reports() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `lariken-applications-${Date.now()}.csv`;
+    link.download = `cbt-master-applications-${Date.now()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }

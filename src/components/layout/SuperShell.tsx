@@ -81,7 +81,7 @@ export function SuperShell() {
           <div className="flex min-w-0 items-center gap-3">
             <img src="/brand/crest.png" alt="" className="h-9 w-9 object-contain" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-plum">Lariken Admits</p>
+              <p className="truncate text-sm font-bold text-plum">CBT Master Panel</p>
               <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
                 Software owner
               </p>
@@ -170,7 +170,7 @@ export function SuperShell() {
             </button>
             <Link to="/super" className="flex items-center gap-2 lg:hidden">
               <img src="/brand/crest.png" alt="" className="h-7 w-7 object-contain" />
-              <span className="text-sm font-bold text-plum">Lariken Admits</span>
+              <span className="text-sm font-bold text-plum">CBT Master Panel</span>
             </Link>
           </div>
 

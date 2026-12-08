@@ -63,9 +63,9 @@ export default function Login() {
 
     try {
       if (next && next.startsWith('/')) {
-        sessionStorage.setItem('lariken:next', next);
+        sessionStorage.setItem('cbt-master:next', next);
       } else {
-        sessionStorage.removeItem('lariken:next');
+        sessionStorage.removeItem('cbt-master:next');
       }
     } catch {
       /* storage unavailable */
@@ -176,7 +176,7 @@ export default function Login() {
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
           <div className="mb-6 flex flex-col items-center text-center">
-            <img src="/brand/crest.png" alt="Lariken crest" className="h-16 w-16 object-contain" />
+            <img src="/brand/cbt-logo.png" alt="CBT Master Panel logo" className="h-16 w-16 object-contain" />
             <h1 className="mt-4 text-2xl font-black tracking-tight text-plum">Sign in</h1>
             <p className="mt-1 text-sm text-slate-500">
               Applicants use an email code. Staff may use a password.
@@ -301,7 +301,7 @@ export default function Login() {
                       id="identifier"
                       required
                       autoComplete="username"
-                      placeholder="lariken"
+                      placeholder="cbt"
                       className="pl-9"
                       value={identifier}
                       onChange={(event) => setIdentifier(event.target.value)}

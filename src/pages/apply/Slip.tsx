@@ -114,7 +114,7 @@ export default function Slip() {
         <Card className="overflow-hidden p-0 print:rounded-none print:border-0 print:shadow-none">
           <div className="border-b-4 border-gold bg-plum px-8 py-6 text-white">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
-              {school?.school_name ?? 'Lariken International College'}
+              {school?.school_name ?? 'CBT Master Panel'}
             </p>
             <h1 className="mt-1 text-2xl font-black uppercase tracking-wide">
               Examination slip

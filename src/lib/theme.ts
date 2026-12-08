@@ -1,6 +1,6 @@
 export type Theme = 'light' | 'dark';
 
-const STORAGE_KEY = 'lariken:theme';
+const STORAGE_KEY = 'cbt-master:theme';
 
 export function getInitialTheme(): Theme {
   try {

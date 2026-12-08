@@ -114,7 +114,7 @@ export function AppShell() {
   });
   const isJobCandidate = (jobApps.data?.length ?? 0) > 0;
 
-  const schoolName = settings.data?.school_name ?? 'Lariken International College';
+  const schoolName = settings.data?.school_name ?? 'CBT Master Panel';
   const displayName = profile.data?.full_name || session?.user.email || 'Account';
   const initials = displayName
     .split(/\s+/)
@@ -147,11 +147,11 @@ export function AppShell() {
       >
         <div className="flex h-16 items-center justify-between gap-3 border-b border-slate-100 px-5">
           <div className="flex min-w-0 items-center gap-3">
-            <img src="/brand/crest.png" alt="Lariken crest" className="h-10 w-10 object-contain" />
+            <img src="/brand/cbt-logo.png" alt="CBT Master Panel logo" className="h-10 w-10 object-contain" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-plum">{schoolName}</p>
+              <p className="truncate text-sm font-bold text-plum">{schoolName || 'CBT Master Panel'}</p>
               <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                {isJobCandidate ? 'Recruitment' : 'Admissions'}
+                {isJobCandidate ? 'Recruitment' : 'CBT Practice'}
               </p>
             </div>
           </div>

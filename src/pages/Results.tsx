@@ -64,8 +64,8 @@ export default function Results() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/brand/crest.png" alt="Lariken crest" className="h-10 w-10 object-contain" />
-            <span className="text-sm font-bold text-plum">Lariken International College</span>
+            <img src="/brand/cbt-logo.png" alt="CBT Master Panel logo" className="h-10 w-10 object-contain" />
+            <span className="text-sm font-bold text-plum">CBT Master Panel</span>
           </Link>
           <div className="flex items-center gap-3">
             <ThemeToggle />

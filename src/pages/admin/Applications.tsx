@@ -130,7 +130,7 @@ export default function Applications() {
     });
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Scores');
-    XLSX.writeFile(workbook, `lariken-score-sheet-${Date.now()}.xlsx`);
+    XLSX.writeFile(workbook, `cbt-master-score-sheet-${Date.now()}.xlsx`);
   }
 
   return (

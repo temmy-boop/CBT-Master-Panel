@@ -420,7 +420,7 @@ export default function Apply() {
               {context.data?.logo_url && (
                 <img src={context.data.logo_url} alt="" className="h-7 w-7 object-contain" />
               )}
-              {context.data?.name ?? settings.data?.school_name ?? 'Lariken International College'}
+              {context.data?.name ?? settings.data?.school_name ?? 'CBT Master Panel'}
             </p>
             <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
               {session.data?.name} application

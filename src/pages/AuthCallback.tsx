@@ -48,8 +48,8 @@ export default function AuthCallback() {
 
       let next: string | null = null;
       try {
-        next = sessionStorage.getItem('lariken:next');
-        sessionStorage.removeItem('lariken:next');
+        next = sessionStorage.getItem('cbt-master:next');
+        sessionStorage.removeItem('cbt-master:next');
       } catch {
         next = null;
       }

@@ -122,10 +122,10 @@ export default function Landing() {
 
   const school = settings.data;
   const brand = context.data;
-  const schoolName = brand?.name ?? school?.school_name ?? 'Lariken International College';
+  const schoolName = brand?.name ?? school?.school_name ?? 'CBT Master Panel';
   const tagline = brand?.tagline ?? 'Cambridge International School';
   const logoUrl = brand?.logo_url ?? '/brand/crest.png';
-  const shortName = school?.short_name?.trim() || 'Lariken';
+  const shortName = school?.short_name?.trim() || 'CBT';
   const collegeName = /college/i.test(shortName) ? shortName : `${shortName} College`;
   const admissionsOpen = Boolean(portal.data?.admissions_open) && session.data?.status === 'OPEN';
 
@@ -238,7 +238,7 @@ export default function Landing() {
                   {school?.phone ?? '08034015600, 07066063262, 09060003940'}
                 </p>
                 <p className="mt-1 break-all">
-                  {school?.email ?? 'internationalexams@larikencollege.com'}
+                  {school?.email ?? 'info@cbtmasterpanel.com'}
                 </p>
               </div>
             </div>

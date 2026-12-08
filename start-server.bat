@@ -1,5 +1,5 @@
 @echo off
-title Lariken Admission Portal
+title CBT Master Panel
 cd /d "%~dp0"
 
 if not exist node_modules (
@@ -8,7 +8,7 @@ if not exist node_modules (
 )
 
 echo.
-echo Starting the Lariken admission portal...
+echo Starting the CBT Master Panel...
 echo This window must stay open while you use the site.
 echo.
 

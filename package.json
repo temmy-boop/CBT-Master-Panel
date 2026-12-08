@@ -1,9 +1,9 @@
 {
-  "name": "lariken-admission-portal",
+  "name": "cbt-master-panel",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Lariken College admission management portal (Supabase + React)",
+  "description": "CBT Master Panel - Computer Based Test practice for Jamb, Neco, Waec, Common Entrance, Jobs Recruitment and more",
   "engines": {
     "node": ">=20.19"
   },
@@ -17,7 +17,7 @@
     "test:watch": "vitest",
     "db:push": "supabase db push",
     "db:diff": "supabase db diff",
-    "types:gen": "supabase gen types typescript --project-id inrxfxxmxzstnxzwytqv --schema public > src/types/database.generated.ts"
+    "types:gen": "supabase gen types typescript --project-id cbt-master-panel --schema public > src/types/database.generated.ts"
   },
   "dependencies": {
     "@paystack/inline-js": "^2.28.4",

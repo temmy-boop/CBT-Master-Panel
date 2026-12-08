@@ -130,7 +130,7 @@ export default function AdmissionLetter() {
         <article className="bg-white p-10 shadow-sm print:shadow-none">
           <header className="border-b-4 border-gold pb-4">
             <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-gold-dark">
-              {school?.school_name ?? 'Lariken International College'}
+              {school?.school_name ?? 'CBT Master Panel'}
             </p>
             <h1 className="mt-1 text-xl font-black uppercase tracking-wide text-plum">
               Office of the Registrar

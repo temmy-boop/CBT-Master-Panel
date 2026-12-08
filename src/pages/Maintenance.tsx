@@ -4,7 +4,7 @@ import { Construction } from 'lucide-react';
 export default function Maintenance({ message }: { message?: string }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 text-center">
-      <img src="/brand/crest.png" alt="Lariken crest" className="h-20 w-20 object-contain" />
+      <img src="/brand/cbt-logo.png" alt="CBT Master Panel logo" className="h-20 w-20 object-contain" />
       <span className="mt-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-plum/10 text-plum">
         <Construction className="h-6 w-6" />
       </span>

@@ -42,7 +42,7 @@ export default function Pins() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `lariken-pins-${Date.now()}.csv`;
+    link.download = `cbt-master-pins-${Date.now()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }

@@ -7,6 +7,6 @@ export const supabase = createClient(env.supabaseUrl, env.supabaseAnonKey, {
     autoRefreshToken: true,
     detectSessionInUrl: true,
     flowType: 'pkce',
-    storageKey: 'lariken.auth',
+    storageKey: 'cbt-master.auth',
   },
 });

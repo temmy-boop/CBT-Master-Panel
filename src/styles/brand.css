@@ -1,0 +1,157 @@
+/**
+ * CBT Master Panel Brand Colours
+ * Modern educational technology aesthetic
+ */
+
+/* Primary brand colours */
+:root {
+  --brand-navy: #0B2D6B;
+  --brand-electric-blue: #007BFF;
+  --brand-cyan: #00D4FF;
+  --brand-golden-orange: #FFB020;
+  
+  /* Background gradients */
+  --bg-gradient-start: #0C3484;
+  --bg-gradient-end: #1a5fbf;
+  
+  /* Glassmorphism */
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  
+  /* Text colours */
+  --text-primary: #F0F4F8;
+  --text-secondary: #8892B0;
+  --text-muted: #4A5568;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .logo-animated,
+  .stroke-animated,
+  .progress-animated,
+  .reveal-up {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Main animated floating motion */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Glowing circular stroke animation */
+@keyframes glow-cycle {
+  0%, 100% { 
+    stroke-dashoffset: 0;
+    opacity: 0.6;
+  }
+  50% { 
+    opacity: 1;
+  }
+}
+
+@keyframes dash-animate {
+  0% { stroke-dashoffset: 283; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* Upward reveal animation */
+@keyframes reveal-up {
+  0% { 
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% { 
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Progress bar animation */
+@keyframes progress-bar {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+/* Background gradient fade-in */
+@keyframes bg-fade-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Main logo floating animation */
+.logo-main {
+  animation: float 6s ease-in-out infinite;
+  filter: drop-shadow(0 4px 12px rgba(0, 123, 255, 0.35));
+}
+
+/* Sidebar logo - simpler, no float */
+.logo-sidebar {
+  filter: drop-shadow(0 2px 4px rgba(0, 123, 255, 0.25));
+}
+
+/* Glowing circular stroke around logo */
+.stroke-animated circle {
+  stroke: var(--brand-cyan);
+  stroke-width: 4;
+  fill: none;
+  stroke-dasharray: 283;
+  animation: dash-animate 2s ease-in-out infinite;
+}
+
+/• Main brand name reveal */
+.reveal-up {
+  animation: reveal-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Progress bar */
+.progress-bar {
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand-electric-blue), var(--brand-cyan));
+  border-radius: 2px;
+  width: 0%;
+  animation: progress-bar 3s ease-out forwards;
+  box-shadow: 0 0 10px rgba(0, 123, 255, 0.4);
+}
+
+/• Loading screen overlay */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--brand-navy);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  color: var(--text-primary);
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.loading-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/• Glowing circle */
+.glowing-circle {
+  width: 200px;
+  height: 200px;
+  border: 4px solid var(--brand-cyan);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/• Subtle background gradient animation */
+.bg-subtle {
+  background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+  animation: bg-fade-in 2s ease-out forwards;
+}

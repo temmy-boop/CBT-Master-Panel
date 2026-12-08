@@ -1,6 +1,6 @@
 # Supabase CLI configuration (local development).
-# Cloud project: inrxfxxmxzstnxzwytqv
-project_id = "lariken-admission-portal"
+# Cloud project: jopfjgtcyszqsczorfca
+project_id = "cbt-master-panel"
 
 [api]
 enabled = true
