@@ -197,9 +197,9 @@ export default function Landing() {
               </Link>
               <Link
                 to="/practice"
-                className="col-span-2 inline-flex h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-emerald-600 px-2.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 sm:col-span-1 sm:h-12 sm:gap-2 sm:px-6 sm:text-sm"
+                className="col-span-2 inline-flex h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-electric px-2.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-plum sm:col-span-1 sm:h-12 sm:gap-2 sm:px-6 sm:text-sm"
               >
-                <GraduationCap className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <GraduationCap className="h-3.5 w-3.5 text-gold-light sm:h-4 sm:w-4" />
                 Practice CBT
               </Link>
             </div>

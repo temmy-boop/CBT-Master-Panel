@@ -50,10 +50,10 @@
 .dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b !important; }
 .dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b !important; }
 
-.dark .text-plum { color: #f0c8e2 !important; }
-.dark .bg-plum { background-color: #4a1140 !important; }
-.dark .border-plum { border-color: #b06a9b !important; }
-.dark .bg-plum\/10 { background-color: rgb(74 17 64 / 0.5) !important; }
+.dark .text-plum { color: #9DBBFF !important; }
+.dark .bg-plum { background-color: #10245F !important; }
+.dark .border-plum { border-color: #4B6FC4 !important; }
+.dark .bg-plum\/10 { background-color: rgb(16 36 95 / 0.5) !important; }
 
 .dark input,
 .dark select,
@@ -68,7 +68,7 @@
 .dark .hover\:bg-slate-50:hover { background-color: #1e293b !important; }
 .dark .hover\:bg-slate-100:hover { background-color: #1e293b !important; }
 .dark .hover\:text-slate-900:hover { color: #f8fafc !important; }
-.dark .hover\:text-plum:hover { color: #f0c8e2 !important; }
+.dark .hover\:text-plum:hover { color: #9DBBFF !important; }
 
 .dark .bg-emerald-50 { background-color: rgb(6 78 59 / 0.35) !important; }
 .dark .bg-amber-50 { background-color: rgb(120 53 15 / 0.35) !important; }
@@ -162,12 +162,12 @@
 
 /* ── CBT Master Panel Brand Colours and Animations ──────────────────────────── */
 :root {
-  --brand-navy: #0B2D6B;
-  --brand-electric-blue: #007BFF;
-  --brand-cyan: #00D4FF;
-  --brand-golden-orange: #FFB020;
-  --bg-gradient-start: #0C3484;
-  --bg-gradient-end: #1a5fbf;
+  --brand-navy: #0A1F5C;
+  --brand-electric-blue: #0A6BFF;
+  --brand-cyan: #4DA3FF;
+  --brand-golden-orange: #FF8A00;
+  --bg-gradient-start: #0A1F5C;
+  --bg-gradient-end: #0A6BFF;
   --glass-bg: rgba(255, 255, 255, 0.03);
   --glass-border: rgba(255, 255, 255, 0.08);
 }
@@ -263,32 +263,28 @@
 /* ── CBT Master Panel Logo Styling ─────────────────────────────────────── */
 .logo-main {
   /* Apply brand colours via CSS filters and effects */
-  filter: drop-shadow(0 4px 12px rgba(0, 123, 255, 0.35));
+  filter: drop-shadow(0 4px 12px rgba(10, 107, 255, 0.35));
   transition: filter 0.3s ease;
 }
 
 .logo-main:hover {
-  filter: drop-shadow(0 4px 20px rgba(0, 123, 255, 0.5)) drop-shadow(0 0 20px rgba(255, 176, 32, 0.3));
+  filter: drop-shadow(0 4px 20px rgba(10, 107, 255, 0.5)) drop-shadow(0 0 20px rgba(255, 138, 0, 0.3));
 }
 
 .logo-crest {
-  /* Transform the crest.png with brand colours */
-  /* Navy background overlay */
-  background: var(--brand-navy);
-  /* Electric blue & cyan glow effect */
-  filter: saturate(1.5) brightness(1.1) drop-shadow(0 0 10px rgba(0, 123, 255, 0.4)) drop-shadow(0 0 20px rgba(0, 212, 255, 0.3));
-  /* Golden accent on hover */
+  /* Keep the transparent crest on any surface; glow in electric blue + orange */
+  filter: drop-shadow(0 0 10px rgba(10, 107, 255, 0.35)) drop-shadow(0 0 20px rgba(255, 138, 0, 0.2));
   transition: filter 0.3s ease;
 }
 
 .logo-crest:hover {
-  filter: saturate(1.8) brightness(1.2) drop-shadow(0 0 15px rgba(0, 123, 255, 0.5)) drop-shadow(0 0 30px rgba(255, 176, 32, 0.4)) drop-shadow(0 0 10px rgba(255, 176, 32, 0.2));
+  filter: drop-shadow(0 0 15px rgba(10, 107, 255, 0.5)) drop-shadow(0 0 30px rgba(255, 138, 0, 0.35));
 }
 
 .logo-sidebar {
-  filter: drop-shadow(0 2px 4px rgba(0, 123, 255, 0.25));
+  filter: drop-shadow(0 2px 4px rgba(10, 107, 255, 0.25));
 }
 
 .logo-sidebar:hover {
-  filter: drop-shadow(0 2px 8px rgba(0, 123, 255, 0.4)) drop-shadow(0 0 10px rgba(255, 176, 32, 0.3));
+  filter: drop-shadow(0 2px 8px rgba(10, 107, 255, 0.4)) drop-shadow(0 0 10px rgba(255, 138, 0, 0.3));
 }

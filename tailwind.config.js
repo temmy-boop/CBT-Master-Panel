@@ -5,19 +5,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Sampled from the official Lariken admission form.
+        // Sampled from the official CBT Master Panel crest:
+        // deep royal navy cap, electric-blue book, orange tassel.
         plum: {
-          DEFAULT: '#3C0830',
-          light: '#5A1446',
-          dark: '#2A0622',
+          DEFAULT: '#0A1F5C',
+          light: '#13357F',
+          dark: '#06133A',
         },
         gold: {
-          DEFAULT: '#FCC410',
-          light: '#FFE066',
-          dark: '#D9A400',
+          DEFAULT: '#FF8A00',
+          light: '#FFA51F',
+          dark: '#E0761F',
         },
-        maroon: '#8B1A2B',
-        lilac: '#F4EDF3',
+        maroon: '#0A6BFF',
+        lilac: '#EEF3FF',
+        navy: '#0A1F5C',
+        electric: '#0A6BFF',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'Segoe UI', 'sans-serif'],
