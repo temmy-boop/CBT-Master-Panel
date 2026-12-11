@@ -105,7 +105,7 @@ function SessionPanel({
         </div>
       </dl>
 
-      <p className="mt-6 rounded-lg bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-500">
+      <p className="mt-6 rounded-lg bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-500 text-center">
         Applications open in the portal. Payment is handled by Paystack; no card details are
         stored by the school.
       </p>
