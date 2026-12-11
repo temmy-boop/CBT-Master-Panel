@@ -187,17 +187,17 @@ export default function Landing() {
                 <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </Link>
               <Link
+                to="/practice"
+                className="col-span-2 inline-flex h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-plum px-2.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-plum-light sm:col-span-1 sm:h-12 sm:gap-2 sm:px-6 sm:text-sm"
+              >
+                <GraduationCap className="h-3.5 w-3.5 text-gold-light sm:h-4 sm:w-4" />
+                Practice CBT
+              </Link>
+              <Link
                 to="/results"
                 className="inline-flex h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 sm:h-12 sm:gap-2 sm:px-6 sm:text-sm"
               >
                 Check my result
-              </Link>
-              <Link
-                to="/practice"
-                className="col-span-2 inline-flex h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-electric px-2.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-plum sm:col-span-1 sm:h-12 sm:gap-2 sm:px-6 sm:text-sm"
-              >
-                <GraduationCap className="h-3.5 w-3.5 text-gold-light sm:h-4 sm:w-4" />
-                Practice CBT
               </Link>
             </div>
 
