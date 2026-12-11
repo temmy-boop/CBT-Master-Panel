@@ -174,7 +174,7 @@ export default function Landing() {
               <SessionPanel session={session.data} compact />
             </div>
 
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:mt-4 sm:text-base">
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:mt-4 sm:text-base text-center">
               Practise and Experience all Old and New CBT Test for Jobs Applications, WAEC, NECO, JAMB and More....All in one Platform
             </p>
 
