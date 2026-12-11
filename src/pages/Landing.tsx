@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, LockKeyhole } from 'lucide-react';
+import { ArrowRight, GraduationCap, LockKeyhole } from 'lucide-react';
 import { Badge, Card } from '@/components/ui';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useCurrentSession, useSchoolContext, useSettings } from '@/hooks/usePortal';
@@ -123,7 +123,7 @@ export default function Landing() {
   const school = settings.data;
   const brand = context.data;
   const schoolName = brand?.name ?? school?.school_name ?? 'CBT Master Panel';
-  const tagline = brand?.tagline ?? 'Cambridge International School';
+  const tagline = 'CBT Experience Success';
   const logoUrl = brand?.logo_url ?? '/brand/crest.png';
   const shortName = school?.short_name?.trim() || 'CBT';
   const collegeName = /college/i.test(shortName) ? shortName : `${shortName} College`;
@@ -195,6 +195,13 @@ export default function Landing() {
               >
                 Check my result
               </Link>
+              <Link
+                to="/practice"
+                className="col-span-2 inline-flex h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-emerald-600 px-2.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 sm:col-span-1 sm:h-12 sm:gap-2 sm:px-6 sm:text-sm"
+              >
+                <GraduationCap className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                Practice CBT
+              </Link>
             </div>
 
             <p className="mt-2.5 flex items-center justify-center gap-1 whitespace-nowrap text-center text-[clamp(7.5px,2.5vw,11px)] text-slate-400 sm:mt-4 sm:gap-2 sm:text-xs">
@@ -235,7 +242,7 @@ export default function Landing() {
                   Contact
                 </p>
                 <p className="mt-1 leading-relaxed">
-                  {school?.phone ?? '08034015600, 07066063262, 09060003940'}
+                  09055705575, 08035233432, 08119991614
                 </p>
                 <p className="mt-1 break-all">
                   {school?.email ?? 'info@cbtmasterpanel.com'}

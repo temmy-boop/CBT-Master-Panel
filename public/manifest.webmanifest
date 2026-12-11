@@ -1,12 +1,12 @@
 {
-  "name": "Lariken International College — Admissions",
-  "short_name": "Lariken",
-  "description": "Apply, track your application and check your entrance examination result.",
+  "name": "CBT Master Panel",
+  "short_name": "CBT Master",
+  "description": "Practice and sit computer-based tests — CBT Experience Success.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f4edf3",
-  "theme_color": "#3C0830",
+  "background_color": "#f8fafc",
+  "theme_color": "#0B2D6B",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },

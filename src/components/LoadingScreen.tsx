@@ -28,7 +28,7 @@ interface LoadingScreenProps {
  * - Floating logo animation
  * - Glowing circular stroke
  * - Brand name upward reveal
- * - Tagline: "Practice • Assess • Excel"
+ * - Tagline: "CBT Experience Success"
  * - Progress bar showing loading percentage
  * - Subtitle text
  *
@@ -125,7 +125,7 @@ export function LoadingScreen({
 
       {/* Tagline */}
       <p className="text-lg text-slate-400 text-center mb-8 reveal-up" style={{ animationDelay: '0.2s' }}>
-        Practice • Assess • Excel
+        CBT Experience Success
       </p>
 
       {/* Progress section */}

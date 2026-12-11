@@ -34,6 +34,7 @@ import Slip from '@/pages/apply/Slip';
 import AdmissionLetter from '@/pages/AdmissionLetter';
 import Progress from '@/pages/Progress';
 import Results from '@/pages/Results';
+import Practice from '@/pages/Practice';
 import ResetPassword from '@/pages/ResetPassword';
 import Forbidden from '@/pages/Forbidden';
 import NotFound from '@/pages/NotFound';
@@ -70,6 +71,7 @@ export default function App() {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/forbidden" element={<Forbidden />} />
       <Route path="/apply" element={<Apply />} />
+      <Route path="/practice" element={<Practice />} />
       <Route path="/results" element={<Results />} />
       <Route
         path="/slip/:applicationNo"
