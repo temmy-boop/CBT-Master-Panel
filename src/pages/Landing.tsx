@@ -178,24 +178,24 @@ export default function Landing() {
               Practise and Experience all Old and New CBT Test for Jobs Applications, WAEC, NECO, JAMB and More....All in one Platform
             </p>
 
-            <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+            <div className="mt-5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
               <Link
                 to="/apply"
-                className="inline-flex h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-plum px-2.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-plum-light sm:h-12 sm:gap-2 sm:px-6 sm:text-sm"
+                className="sm:w-full flex sm:h-12 sm:items-center sm:justify-center gap-2 rounded-lg bg-plum text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-plum-light flex-col sm:flex-row"
               >
                 Start an application
                 <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </Link>
               <Link
                 to="/practice"
-                className="col-span-2 inline-flex h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-plum px-2.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-plum-light sm:col-span-1 sm:h-12 sm:gap-2 sm:px-6 sm:text-sm"
+                className="sm:w-full flex sm:h-12 sm:items-center sm:justify-center gap-2 rounded-lg bg-plum text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-plum-light flex-col sm:flex-row"
               >
                 <GraduationCap className="h-3.5 w-3.5 text-gold-light sm:h-4 sm:w-4" />
                 Practice CBT
               </Link>
               <Link
                 to="/results"
-                className="inline-flex h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 sm:h-12 sm:gap-2 sm:px-6 sm:text-sm"
+                className="sm:w-full flex sm:h-12 sm:items-center sm:justify-center gap-2 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 flex-col sm:flex-row"
               >
                 Check my result
               </Link>
