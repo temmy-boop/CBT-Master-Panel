@@ -166,7 +166,7 @@ export default function Landing() {
               {admissionsOpen ? 'Admissions open' : 'Admissions closed'}
             </Badge>
 
-            <h1 className="mt-3 whitespace-nowrap text-[clamp(18px,6vw,48px)] font-black leading-[1.1] tracking-tight text-plum sm:mt-5">
+            <h1 className="mt-3 whitespace-nowrap text-[clamp(14px,4vw,32px)] font-black leading-[1.05] tracking-tight text-plum sm:mt-3">
               Nigeria's #1 CBT Master Panel
             </h1>
 
