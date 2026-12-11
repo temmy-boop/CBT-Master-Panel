@@ -17,6 +17,8 @@ interface LoadingScreenProps {
   autoHideAfter?: number;
   /** Called when loading completes to mount the app */
   onComplete?: () => void;
+  /** If true, loading screen will not auto-hide */
+  preventAutoHide?: boolean;
 }
 
 /**
@@ -35,20 +37,25 @@ interface LoadingScreenProps {
 export function LoadingScreen({
   subtitle = 'Preparing your examination environment...',
   autoHideAfter = 3000,
-  onComplete
+  onComplete,
+  preventAutoHide = false
 }: LoadingScreenProps): React.ReactElement | null {
   const [isVisible, setIsVisible] = React.useState(true);
   const [progress, setProgress] = React.useState(0);
 
   // Auto-hide after specified time and call onComplete
   React.useEffect(() => {
+    // If preventAutoHide is true, skip the auto-hide timeout
+    if (preventAutoHide) {
+      return;
+    }
     const timer = setTimeout(() => {
       setIsVisible(false);
       onComplete?.();
     }, autoHideAfter);
 
     return () => clearTimeout(timer);
-  }, [autoHideAfter, onComplete]);
+  }, [preventAutoHide, autoHideAfter, onComplete]);
 
   // Simulate actual loading progress based on time elapsed
   React.useEffect(() => {

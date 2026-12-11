@@ -24,3 +24,5 @@ supabase/.temp
 
 # build artefacts
 *.tsbuildinfo
+
+.vercel
