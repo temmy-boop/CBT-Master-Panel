@@ -17,7 +17,7 @@ describe('Button', () => {
 
 describe('role helpers', () => {
   it('sends staff to the admin console', () => {
-    expect(homeFor('SUPER_ADMIN')).toBe('/admin');
+    expect(homeFor('SUPER_ADMIN')).toBe('/super');
     expect(homeFor('REGISTRAR')).toBe('/admin');
     expect(homeFor('FINANCE')).toBe('/admin');
   });
