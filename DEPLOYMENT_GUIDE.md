@@ -61,7 +61,7 @@ After deployment, add these to **Vercel Project Settings → Environment Variabl
 | **Variable** | **Value** | **Notes** |
 |---|---|---|
 | `VITE_SUPABASE_URL` | `https://jopfjgtcyszqsczorfca.supabase.co` | Public - safe for browser |
-| `VITE_SUPABASE_ANON_KEY` | `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvcGZqZ3RjeXN6cXNjem9yZmNhIiwicm9sZSI6ImFub24iLCJpXQiOjE3OTY2NDc2NjcsImV4cCI6MjExMjIyMzY2N30.-TPjOg6cREWrI8jRRFW4Vl0z-K2ZWaDtY-FkBC1KK1M` | Public - safe for browser |
+| `VITE_SUPABASE_ANON_KEY` | `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvcGZqZ3RjeXN6cXNjem9yZmNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDc2NjcsImV4cCI6MjExMjIyMzY2N30.-TPjOg6cREWrI8jRRFW4Vl0z-K2ZWaDtY-FkBC1KK1M` | Public - safe for browser |
 | `VITE_PAYSTACK_PUBLIC_KEY` | `pk_test_baf1729e092969ad4d0a66dc206b63d62fddddca` | Public key for Paystack payments |
 | `VITE_SITE_URL` | `https://cbt-master-panel.vercel.app` | **Must match your live URL** (change from localhost) |
 
