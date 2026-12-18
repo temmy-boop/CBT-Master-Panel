@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBT Master Panel</title>
+  <style>
+    :root {
+      --bg: #0b0e17;
+      --surface: #121620;
+      --card: #1a1f2a;
+      --border: #2a3042;
+      --primary: #0b2d6b;
+      --primary-fg: #ffffff;
+      --accent: #00d4ff;
+      --secondary: #ffb020;
+      --secondary-fg: #000000;
+      --muted: #6b7a9a;
+      --muted-fg: #a8b8d8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--muted-fg);
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* Loading Screen */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.5s ease-out;
+    }
+
+    #loading-screen.hidden {
+      opacity: 0;
+      display: none;
+    }
+
+    .logo-float {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .logo-svg {
+      width: 80px; height: 80px;
+    }
+
+    .title-up {
+      animation: titleUp 1s ease-out forwards;
+    }
+
+    @keyframes titleUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .subtitle-in {
+      animation: subtitleIn 1s ease-out 0.3s forwards;
+    }
+
+    @keyframes subtitleIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .progress-animate {
+      animation: progressFill 3s ease-out forwards;
+    }
+
+    @keyframes progressFill {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    /* App Shell */
+    #app-content { display: none; min-height: 100vh; }
+
+    /* Navbar */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-logo svg {
+      width: 32px; height: 32px;
+    }
+
+    .nav-logo span {
+      color: var(--primary);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      margin-left: 20px;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    /* Hero */
+    .hero {
+      max-width: 700px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      text-align: center;
+    }
+
+    .hero h1 {
+      color: var(--primary);
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .hero .btn {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: var(--primary-fg);
+      border: none;
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-top: 1rem;
+      display: inline-block;
+    }
+
+    .hero .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(11, 45, 107, 0.4);
+    }
+
+    /* Practice Types */
+    .practice-types {
+      max-width: 700px;
+      margin: 3rem auto;
+      gap: 1rem;
+    }
+
+    .practice-type {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .practice-type:hover {
+      border-color: var(--primary);
+      transform: translateY(-4px);
+    }
+
+    .practice-type.svg-container {
+      width: 64px; height: 64px;
+      margin: 0 auto 1rem;
+      background: rgba(11, 45, 107, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .practice-type h3 {
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .practice-type p {
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    /* Features */
+    .features {
+      max-width: 700px;
+      margin: 3rem auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .features { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (min-width: 1024px) {
+      .features { grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: all 0.3s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--primary);
+    }
+
+    .feature-icon {
+      width: 32px; height: 32px;
+      background: rgba(11, 45, 107, 0.1);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 3rem;
+      padding: 1rem 0;
+      color: var(--muted-fg);
+      font-size: 0.875rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Focus states */
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="logo-float">
+      <svg class="logo-svg" viewBox="0 0 100 100" fill="none">
+        <rect x="10" y="10" width="80" height="80" rx="10" stroke="var(--primary)" stroke-width="3"/>
+        <text x="50" y="55" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="var(--primary)" font-weight="600">CBT</text>
+        <text x="50" y="65" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="var(--primary)" font-weight="600">Master</text>
+      </svg>
+      <span class="text-2xl font-bold text-primary">CBT Master Panel</span>
+    </div>
+    <p class="text-slate-400 text-lg max-w-md mx-auto mb-4">Practice • Assess • Excel</p>
+    <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden max-w-md mx-auto">
+      <div class="bg-gradient-to-h from-cyan-400 to-blue-400 h-full w-0 progress-animate rounded-full" style="transition: width 3s ease-out;"></div>
+    </div>
+    <p class="text-slate-500 text-sm mt-4 subtitle-in">Preparing your examination environment...</p>
+  </div>
+
+  <!-- App Content -->
+  <div id="app-content">
+
+    <!-- Navbar -->
+    <nav>
+      <div class="nav-container">
+        <div class="nav-logo">
+          <svg viewBox="0 0 100 100" fill="none">
+            <rect x="10" y="10" width="80" height="80" rx="10" stroke="var(--primary)" stroke-width="2"/>
+            <text x="50" y="55" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="var(--primary)" font-weight="700">CBT</text>
+            <text x="50" y="65" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="var(--primary)" font-weight="700">Master</text>
+          </svg>
+          <span>CBT Master Panel</span>
+        </div>
+        <div class="nav-links">
+          <a href="#jamb" onclick="showType('jamb')">JAMB</a>
+          <a href="#neco" onclick="showType('neco')">NECO</a>
+          <a href="#waec" onclick="showType('waec')">WAEC</a>
+          <a href="#common" onclick="showType('common')">Common Entrance</a>
+          <a href="#recruitment" onclick="showType('recruitment')">Recruitment</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-6 py-12">
+
+      <!-- Hero -->
+      <section class="hero">
+        <h1>Computer Based Test Exam Builder</h1>
+        <p>Create and practice CBT exams for JAMB, NECO, WAEC, Common Entrance, and Recruitment tests.</p>
+        <button class="btn" onclick="startPractice('jamb')">Start Practice</button>
+      </section>
+
+      <!-- Practice Types -->
+      <section class="practice-types">
+        <article class="practice-type" onclick="startPractice('jamb')">
+          <div class="svg-container">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="primary" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line p1="12" p2="12.01"/>
+            </svg>
+          </div>
+          <h3>JAMB</h3>
+          <p>Unified Tertiary Matriculation Examination</p>
+        </article>
+
+        <article class="practice-type" onclick="startPractice('neco')">
+          <div class="svg-container">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="primary" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line p1="12" p2="12.01"/>
+            </svg>
+          </div>
+          <h3>NECO</h3>
+          <p>National Examinations Council</p>
+        </article>
+
+        <article class="practice-type" onclick="startPractice('waec')">
+          <div class="svg-container">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="primary" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line p1="12" p2="12.01"/>
+            </svg>
+          </div>
+          <h3>WAEC</h3>
+          <p>West African Examinations Council</p>
+        </article>
+
+        <article class="practice-type" onclick="startPractice('common')">
+          <div class="svg-container">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="primary" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line p1="12" p2="12.01"/>
+            </svg>
+          </div>
+          <h3>Common<br/>Entrance</h3>
+          <p>Primary School Examinations</p>
+        </article>
+
+        <article class="practice-type" onclick="startPractice('recruitment')">
+          <div class="svg-container">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="secondary" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <line x1="3" y1="9" x2="21" y2="9"/>
+              <line x1="9" y1="3" x2="9" y2="21"/>
+            </svg>
+          </div>
+          <h3>Recruitment</h3>
+          <p>Computer-Based Assessments</p>
+        </article>
+      </section>
+
+      <!-- Features -->
+      <section class="features">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="primary" stroke-width="2">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </div>
+          <h3>Timed Tests</h3>
+          <p>Set time limits for each exam</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="primary" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <line x1="9" y1="11" x2="9.01" y2="11"/>
+              <line x1="15" y1="11" x2="15.01" y2="11"/>
+            </svg>
+          </div>
+          <h3>Performance</h3>
+          <p>Track results and analytics</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="primary" stroke-width="2">
+              <rect x="1" y="3" width="15" height="18"/>
+              <circle cx="16" cy="8" r="3"/>
+              <line x1="3" y1="6" x2="3.01" y2="6"/>
+              <line x1="21" y1="6" x2="21.01" y2="6"/>
+            </svg>
+          </div>
+          <h3>Questions</h3>
+          <p>Import from various formats</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <p>CBT Master Panel &copy; 2026</p>
+      <p>JAMB • NECO • WAEC • Common Entrance • Recruitment</p>
+    </footer>
+
+  </div>
+
+  <script>
+    // Initialize: show app after loading
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(function() {
+        const loadingScreen = document.getElementById('loading-screen');
+        const appContent = document.getElementById('app-content');
+
+        if (loadingScreen) {
+          loadingScreen.classList.add('hidden');
+        }
+        if (appContent) {
+          appContent.style.display = 'block';
+          setTimeout(() => {
+            appContent.style.opacity = '1';
+          }, 10);
+        }
+      }, 3000);
+    });
+
+    // Practice type selection
+    function showType(type) {
+      // Scroll to the practice type section
+      const element = document.querySelector('#' + type);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+      alert('Starting ' + type + ' practice test!\n\nIn the full application, this would open the CBT exam interface with timed questions.');
+    }
+
+    // Start practice
+    function startPractice(type) {
+      showType(type);
+    }
+  </script>
+
+</body>
+</html>

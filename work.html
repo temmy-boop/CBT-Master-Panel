@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>CBT Master Panel</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 50px;
+      background: #0b0e17;
+      color: white;
+      min-height: 100vh;
+      margin: 0;
+    }
+    h1 { color: #00d4ff; margin-bottom: 10px; }
+    .tagline { color: #a8b8d8; margin-bottom: 40px; font-size: 18px; }
+    .btn {
+      background: #ffb020;
+      color: #000;
+      border: none;
+      padding: 15px 30px;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      width: 300px;
+      margin: 20px auto;
+      display: block;
+    }
+    .nav { margin: 30px 0; }
+    .nav a { color: #6b7a9a; margin: 0 15px; text-decoration: none; font-size: 16px; }
+    .nav a:hover { color: white; }
+    .features { max-width: 600px; margin: 40px auto; text-align: left; }
+    .feature { background: #1a1f2a; padding: 20px; margin: 10px 0; border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+  <h1>CBT Master Panel</h1>
+  <div class="tagline">Practice • Assess • Excel</div>
+
+  <div class="nav">
+    <a href="#" onclick="start('jamb')">JAMB</a>
+    <a href="#" onclick="start('neco')">NECO</a>
+    <a href="#" onclick="start('waec')">WAEC</a>
+    <a href="#" onclick="start('common')">Common Entrance</a>
+    <a href="#" onclick="start('recruitment')">Recruitment</a>
+  </div>
+
+  <div class="features">
+    <div class="feature">
+      <strong>Timed Tests</strong><br>
+      Set time limits for each exam
+    </div>
+    <div class="feature">
+      <strong>Performance Tracking</strong><br>
+      Track results and analytics
+    </div>
+    <div class="feature">
+      <strong>Import Questions</strong><br>
+      Import from various formats
+    </div>
+  </div>
+
+  <button class="btn" onclick="start('jamb')">Start JAMB Practice</button>
+
+  <script>
+    function start(type) {
+      alert('Starting ' + type + ' practice test!\n\nCBT Master Panel - Computer Based Test Examination System\n\nJAMB: Unified Tertiary Matriculation Examination\nNECO: National Examinations Council\nWAEC: West African Examinations Council\nCommon Entrance: Primary School Exams\nRecruitment: Computer-Based Assessments');
+    }
+  </script>
+
+  <footer style="margin-top: 40px; font-size: 14px; color: #6b7a9a;">
+    CBT Master Panel &copy; 2026 | JAMB • NECO • WAEC • Common Entrance • Recruitment
+  </footer>
+
+</body>
+</html>
