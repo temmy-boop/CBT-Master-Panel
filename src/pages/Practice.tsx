@@ -224,8 +224,8 @@ export default function Practice() {
   const hasPinReady = Boolean(issuedPin || savedToken || hasUnusedPin);
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_#eef4ff_0%,_#f8fafc_45%,_#f1f5f9_100%)]">
-      <header className="border-b border-slate-200/80 bg-white/85 backdrop-blur">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_#eef4ff_0%,_#f8fafc_45%,_#f1f5f9_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#0b1635_0%,_#020617_55%,_#020617_100%)]">
+      <header className="border-b border-slate-200/80 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <Link
             to="/"
@@ -266,7 +266,7 @@ export default function Practice() {
                 { n: 2, title: 'Get PIN / token', body: 'Pay securely with Paystack and receive your PIN instantly.', done: hasPinReady },
                 { n: 3, title: 'Start practising', body: 'Use demo now, and use your PIN for real past questions.', done: false },
               ].map((s) => (
-                <div key={s.n} className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-white/80 p-3">
+                <div key={s.n} className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/80">
                   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${s.done ? 'bg-emerald-100 text-emerald-700' : signedInStep === s.n ? 'bg-plum text-white' : 'bg-slate-100 text-slate-500'}`}>
                     {s.done ? <CheckCircle2 className="h-4 w-4" /> : s.n}
                   </span>
@@ -278,7 +278,7 @@ export default function Practice() {
               ))}
             </div>
 
-            <Card className="border-slate-200/80 bg-white/80 p-4">
+            <Card className="border-slate-200/80 bg-white/80 p-4 dark:border-slate-800 dark:bg-slate-900/80">
               <p className="text-xs font-bold uppercase tracking-wide text-slate-400">What you get</p>
               <ul className="mt-3 space-y-2 text-sm text-slate-600">
                 <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-plum" />Real past-question CBT experience (PIN/token access).</li>
@@ -289,7 +289,7 @@ export default function Practice() {
           </div>
 
           <div className="lg:col-span-3">
-            <Card className="card-lift space-y-5 border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+            <Card className="card-lift space-y-5 border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
               {error && <Alert tone="error">{error}</Alert>}
               {notice && <Alert tone="success">{notice}</Alert>}
 
@@ -305,8 +305,8 @@ export default function Practice() {
                     <h2 className="mt-3 text-xl font-black text-slate-900">Your practice PIN/token</h2>
                     <p className="mt-1 text-sm text-slate-500">Keep this safe. You’ll use it to unlock real past-question practice.</p>
                   </div>
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-5">
-                    <p className="font-mono text-2xl font-black tracking-[0.25em] text-emerald-800 sm:text-3xl">{issuedPin}</p>
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-5 dark:border-emerald-800/60 dark:bg-emerald-950/30">
+                    <p className="font-mono text-2xl font-black tracking-[0.25em] text-emerald-800 dark:text-emerald-300 sm:text-3xl">{issuedPin}</p>
                   </div>
                   <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
                     <Button variant="secondary" onClick={() => copyPin(issuedPin)}><Copy className="h-4 w-4" /> {copied ? 'Copied' : 'Copy PIN'}</Button>
@@ -393,14 +393,14 @@ export default function Practice() {
                   )}
 
                   {price > 0 ? (
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-800/60">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                           <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Practice PIN / token</p>
                           <p className="mt-1 text-3xl font-black text-plum">{formatNaira(price)}</p>
                           <p className="mt-1 text-xs text-slate-500">One-time payment · instant PIN delivery</p>
                         </div>
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-plum/10 text-plum">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-plum/10 text-plum dark:bg-plum/30">
                           <LockKeyhole className="h-6 w-6" />
                         </div>
                       </div>
@@ -415,7 +415,7 @@ export default function Practice() {
                     </Alert>
                   )}
 
-                  <div className="border-t border-slate-100 pt-4">
+                  <div className="border-t border-slate-100 pt-4 dark:border-slate-800">
                     <p className="text-sm font-bold text-slate-900">Already have a PIN / token?</p>
                     <p className="mt-1 text-xs text-slate-500">Enter it here to save it on this device for when real past-question access is enabled.</p>
                     <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -440,7 +440,7 @@ export default function Practice() {
                     <Link to="/exam?demo=1" className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-plum px-6 text-sm font-bold text-white hover:bg-plum-light">
                       Practice demo <ArrowRight className="h-4 w-4" />
                     </Link>
-                    <Link to="/dashboard" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 hover:bg-slate-50">
+                    <Link to="/dashboard" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                       Dashboard
                     </Link>
                   </div>

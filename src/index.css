@@ -35,6 +35,11 @@
 .dark .bg-slate-50 { background-color: #020617 !important; }
 .dark .bg-slate-100 { background-color: #1e293b !important; }
 .dark .bg-slate-200 { background-color: #334155 !important; }
+.dark .bg-white\/90 { background-color: rgb(15 23 42 / 0.92) !important; }
+.dark .bg-white\/85 { background-color: rgb(15 23 42 / 0.9) !important; }
+.dark .bg-white\/80 { background-color: rgb(15 23 42 / 0.82) !important; }
+.dark .bg-slate-50\/80 { background-color: rgb(30 41 59 / 0.7) !important; }
+.dark .bg-slate-950\/90 { background-color: rgb(2 6 23 / 0.92) !important; }
 
 .dark .text-slate-900,
 .dark .text-slate-800 { color: #f8fafc !important; }
@@ -47,6 +52,8 @@
 .dark .border-slate-100 { border-color: #1e293b !important; }
 .dark .border-slate-200 { border-color: #1e293b !important; }
 .dark .border-slate-300 { border-color: #334155 !important; }
+.dark .border-slate-700 { border-color: #334155 !important; }
+.dark .border-slate-800 { border-color: #1e293b !important; }
 .dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b !important; }
 .dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b !important; }
 
