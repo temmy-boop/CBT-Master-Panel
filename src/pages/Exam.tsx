@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, Clock, FlaskConical, GraduationCap, LockKeyhole, PlayCircle, Send, Sparkles } from 'lucide-react';
@@ -141,7 +141,7 @@ export default function Exam() {
   if (exams.isLoading && !demoMode) {
     return (
       <div className="flex items-center gap-3 text-sm text-slate-500">
-        <Spinner /> Loading examinations…
+        <Spinner /> Loading examinationsâ€¦
       </div>
     );
   }
@@ -186,7 +186,7 @@ export default function Exam() {
               {isDemoRun && <Badge tone="amber">Demo practice</Badge>}
               <h1 className="text-lg font-black text-slate-900">{running.title}</h1>
             </div>
-            <p className="text-xs text-slate-400">{running.subject ?? '—'} · {answered}/{total} answered</p>
+            <p className="text-xs text-slate-400">{running.subject ?? 'â€”'} Â· {answered}/{total} answered</p>
           </div>
           <span className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold ${secondsLeft < 60 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}`}>
             <Clock className="h-4 w-4" /> {clock(secondsLeft)}
@@ -271,20 +271,20 @@ export default function Exam() {
         </div>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {DEMO_EXAMS.map((exam) => {
           const Icon = exam.kind === 'Job / Aptitude' ? FlaskConical : exam.kind === 'Common Entrance' ? GraduationCap : BookOpen;
           return (
-            <Card key={exam.id} className="flex h-full flex-col justify-between gap-4">
-              <div>
+            <Card key={exam.id} className="flex h-full flex-col justify-between gap-3 p-4">
+              <div className="min-w-0">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-plum"><Icon className="h-5 w-5" /></span>
-                  <Badge tone="slate">{exam.kind}</Badge>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-plum"><Icon className="h-4 w-4" /></span>
+                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">{exam.kind}</span>
                 </div>
-                <p className="mt-3 text-sm font-bold text-slate-900">{exam.title}</p>
-                <p className="mt-1 text-xs text-slate-400">{exam.subject} · {exam.questions.length} questions · {exam.duration} minutes</p>
+                <p className="mt-2 text-sm font-bold leading-snug text-slate-900">{exam.title}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{exam.subject} Â· {exam.questions.length} qs Â· {exam.duration} min</p>
               </div>
-              <Button variant="secondary" onClick={() => startDemo(exam)}>
+              <Button variant="secondary" size="sm" className="w-full" onClick={() => startDemo(exam)}>
                 <PlayCircle className="h-4 w-4" /> Start demo
               </Button>
             </Card>
@@ -292,12 +292,12 @@ export default function Exam() {
         })}
       </div>
 
-      <Card className="space-y-3 border-amber-200 bg-amber-50/60">
+      <Card className="space-y-3 border-plum/10 bg-white">
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700"><LockKeyhole className="h-5 w-5" /></span>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-plum/10 text-plum"><LockKeyhole className="h-5 w-5" /></span>
           <div>
             <p className="text-sm font-bold text-slate-900">Real past questions (PIN / token required)</p>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">Want real past questions for WAEC, GCE, JAMB, Common Entrance, Post-UTME, job tests and more? Get a practice PIN/token to unlock the full past-question bank. (Coming next.)</p>
+            <p className="mt-1 text-sm leading-relaxed text-slate-500">Want real past questions for WAEC, GCE, JAMB, Common Entrance, Post-UTME, job tests and more? Get a practice PIN/token to unlock the full past-question bank. (Coming next.)</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -317,7 +317,7 @@ export default function Exam() {
               <div>
                 <p className="text-sm font-bold text-slate-900">{exam.title}</p>
                 <p className="text-xs text-slate-400">
-                  {exam.job_title ? `${exam.job_title} · ` : exam.class_level ? `${exam.class_level} · ` : ''}{exam.subject ?? '—'} · {exam.questions} questions · {exam.duration} minutes
+                  {exam.job_title ? `${exam.job_title} Â· ` : exam.class_level ? `${exam.class_level} Â· ` : ''}{exam.subject ?? 'â€”'} Â· {exam.questions} questions Â· {exam.duration} minutes
                 </p>
               </div>
               {exam.attempt?.status === 'SUBMITTED' ? (
