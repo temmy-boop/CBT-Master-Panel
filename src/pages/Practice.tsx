@@ -1,13 +1,24 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ClipboardCheck, KeyRound, Mail, ShieldCheck } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  ClipboardCheck,
+  Copy,
+  KeyRound,
+  LockKeyhole,
+  Mail,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import PaystackPop from '@paystack/inline-js';
 import { supabase } from '@/lib/supabase';
 import { env } from '@/lib/env';
 import { usePaystackPublicKey } from '@/hooks/usePaystack';
 import { useAuth } from '@/auth/context';
 import { useCurrentSession, useSchoolContext, useSettings } from '@/hooks/usePortal';
-import { Alert, Button, Card, Field, Input } from '@/components/ui';
+import { Alert, Badge, Button, Card, Field, Input, Spinner } from '@/components/ui';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 function formatNaira(value: number): string {
@@ -18,14 +29,24 @@ function formatNaira(value: number): string {
   }).format(value);
 }
 
-/**
- * Practice CBT entry point.
- *
- * Flow:
- *  1. Candidate enters their email and receives a sign-in link / 6-digit code.
- *  2. Once signed in, they buy a practice PIN with Paystack.
- *  3. The issued PIN unlocks the CBT practice area.
- */
+const TOKEN_KEY = 'cbt_practice_token';
+
+function readSavedToken(): string {
+  try {
+    return localStorage.getItem(TOKEN_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function saveToken(value: string) {
+  try {
+    localStorage.setItem(TOKEN_KEY, value.trim());
+  } catch {
+    // ignore
+  }
+}
+
 export default function Practice() {
   const { session: authSession, loading: authLoading } = useAuth();
   const [search] = useSearchParams();
@@ -43,10 +64,37 @@ export default function Practice() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [issuedPin, setIssuedPin] = useState<string | null>(null);
+  const [pinInput, setPinInput] = useState(readSavedToken());
+  const [savedToken, setSavedToken] = useState(readSavedToken());
+  const [copied, setCopied] = useState(false);
+  const [hasUnusedPin, setHasUnusedPin] = useState<boolean | null>(null);
 
   const schoolName = context.data?.name ?? settings.data?.school_name ?? 'CBT Master Panel';
   const logoUrl = context.data?.logo_url ?? '/brand/crest.png';
   const price = Number(session.data?.pin_price ?? 0);
+
+  useEffect(() => {
+    if (authSession?.user.email) setEmail(authSession.user.email);
+  }, [authSession?.user.email]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPinStatus() {
+      if (!authSession) {
+        setHasUnusedPin(null);
+        return;
+      }
+      const { data } = await supabase.rpc('my_pin_status');
+      if (!cancelled) {
+        const value = (data as { has_unused_pin?: boolean } | null)?.has_unused_pin;
+        setHasUnusedPin(Boolean(value));
+      }
+    }
+    loadPinStatus();
+    return () => {
+      cancelled = true;
+    };
+  }, [authSession, issuedPin]);
 
   async function sendLink(event: FormEvent) {
     event.preventDefault();
@@ -96,8 +144,7 @@ export default function Practice() {
       return;
     }
 
-    // AuthProvider picks up the new session; no navigation required.
-    setNotice('Signed in. You can now buy your practice PIN below.');
+    setNotice('Signed in. You can now get your PIN/token below.');
   }
 
   async function buyPin() {
@@ -134,7 +181,11 @@ export default function Practice() {
           if (!issued) throw new Error('Payment verified but no PIN was returned.');
 
           setIssuedPin(issued);
+          setPinInput(issued);
+          saveToken(issued);
+          setSavedToken(issued);
           setBuying(false);
+          setNotice('PIN/token issued successfully. Keep it safe.');
         } catch (err) {
           setError(err instanceof Error ? err.message : 'Could not issue your PIN.');
           setBuying(false);
@@ -147,111 +198,259 @@ export default function Practice() {
     });
   }
 
+  async function copyPin(value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  function saveEnteredPin() {
+    const value = pinInput.trim();
+    if (!value) {
+      setError('Enter a PIN/token first.');
+      return;
+    }
+    saveToken(value);
+    setSavedToken(value);
+    setError(null);
+    setNotice('PIN/token saved on this device. Real past-question access will use it when unlocked.');
+  }
+
+  const signedInStep = authSession ? 2 : step === 'code' ? 1 : 1;
+  const hasPinReady = Boolean(issuedPin || savedToken || hasUnusedPin);
+
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_#eef4ff_0%,_#f8fafc_45%,_#f1f5f9_100%)]">
+      <header className="border-b border-slate-200/80 bg-white/85 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-plum"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-plum"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to home
           </Link>
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <Link to="/exam?demo=1" className="hidden text-sm font-semibold text-slate-500 hover:text-plum sm:inline">Try demo</Link>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-4 py-10">
-        <div className="w-full max-w-md">
-          <div className="mb-6 flex flex-col items-center text-center">
-            <img src={logoUrl} alt="" className="h-16 w-16 object-contain" />
-            <h1 className="mt-4 text-2xl font-black tracking-tight text-plum">Practice CBT</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              {schoolName} &middot; CBT Experience Success
-            </p>
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+        <div className="grid gap-6 lg:grid-cols-5">
+          <div className="space-y-5 lg:col-span-2">
+            <div className="animate-fade-rise">
+              <div className="inline-flex items-center gap-2 rounded-full bg-plum/10 px-3 py-1 text-xs font-bold text-plum">
+                <Sparkles className="h-3.5 w-3.5" /> Real past questions
+              </div>
+              <div className="mt-4 flex items-center gap-3">
+                <img src={logoUrl} alt="" className="h-12 w-12 object-contain" />
+                <div>
+                  <h1 className="text-2xl font-black tracking-tight text-plum">Get your PIN / token</h1>
+                  <p className="text-sm text-slate-500">{schoolName}</p>
+                </div>
+              </div>
+              <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                Unlock real past-question CBT practice for WAEC, GCE, JAMB, Common Entrance, Post-UTME and job tests. Sign in, get your PIN/token, and you’re ready when real past questions go live.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              {[
+                { n: 1, title: 'Sign in', body: 'Use your email and a 6-digit code.', done: Boolean(authSession) },
+                { n: 2, title: 'Get PIN / token', body: 'Pay securely with Paystack and receive your PIN instantly.', done: hasPinReady },
+                { n: 3, title: 'Start practising', body: 'Use demo now, and use your PIN for real past questions.', done: false },
+              ].map((s) => (
+                <div key={s.n} className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-white/80 p-3">
+                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${s.done ? 'bg-emerald-100 text-emerald-700' : signedInStep === s.n ? 'bg-plum text-white' : 'bg-slate-100 text-slate-500'}`}>
+                    {s.done ? <CheckCircle2 className="h-4 w-4" /> : s.n}
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">{s.title}</p>
+                    <p className="text-xs text-slate-500">{s.body}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <Card className="border-slate-200/80 bg-white/80 p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">What you get</p>
+              <ul className="mt-3 space-y-2 text-sm text-slate-600">
+                <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-plum" />Real past-question CBT experience (PIN/token access).</li>
+                <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-plum" />Practice for WAEC, GCE, JAMB, Common Entrance, Post-UTME & job tests.</li>
+                <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-plum" />Instant PIN delivery after payment.</li>
+              </ul>
+            </Card>
           </div>
 
-          <Card className="space-y-5">
-            {error && <Alert tone="error">{error}</Alert>}
-            {notice && <Alert tone="success">{notice}</Alert>}
+          <div className="lg:col-span-3">
+            <Card className="card-lift space-y-5 border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+              {error && <Alert tone="error">{error}</Alert>}
+              {notice && <Alert tone="success">{notice}</Alert>}
 
-            {authLoading ? (
-              <p className="py-6 text-center text-sm text-slate-500">Checking your session…</p>
-            ) : issuedPin ? (
-              <div className="space-y-4 text-center">
-                <ShieldCheck className="mx-auto h-10 w-10 text-emerald-600" />
-                <div>
-                  <h2 className="text-lg font-black text-slate-900">Your practice PIN</h2>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Keep this safe. Use it to unlock your CBT practice.
-                  </p>
-                </div>
-                <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-4 font-mono text-2xl font-black tracking-[0.3em] text-emerald-700">
-                  {issuedPin}
-                </p>
-                <Link
-                  to="/exam"
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-plum px-6 text-sm font-bold text-white hover:bg-plum-light"
-                >
-                  Start practising
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            ) : !authSession ? (
-              step === 'email' ? (
-                <form onSubmit={sendLink} className="space-y-4">
-                  <div>
-                    <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                      <Mail className="h-4 w-4 text-plum" /> Enter your email
-                    </h2>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-500">
-                      We&apos;ll send you a sign-in link and a 6-digit code. Then buy a PIN to
-                      practise the CBT.
-                    </p>
+              {authLoading ? (
+                <div className="flex items-center gap-3 py-8 text-sm text-slate-500"><Spinner /> Checking your session…</div>
+              ) : issuedPin ? (
+                <div className="space-y-5 text-center">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+                    <ShieldCheck className="h-7 w-7" />
                   </div>
-                  <Field label="Email address" htmlFor="practice-email">
-                    <Input
-                      id="practice-email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      placeholder="you@example.com"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                    />
-                  </Field>
-                  <Button type="submit" className="w-full" loading={busy}>
-                    Get my sign-in link
-                  </Button>
-                </form>
+                  <div>
+                    <Badge tone="green">PIN / token issued</Badge>
+                    <h2 className="mt-3 text-xl font-black text-slate-900">Your practice PIN/token</h2>
+                    <p className="mt-1 text-sm text-slate-500">Keep this safe. You’ll use it to unlock real past-question practice.</p>
+                  </div>
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-5">
+                    <p className="font-mono text-2xl font-black tracking-[0.25em] text-emerald-800 sm:text-3xl">{issuedPin}</p>
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+                    <Button variant="secondary" onClick={() => copyPin(issuedPin)}><Copy className="h-4 w-4" /> {copied ? 'Copied' : 'Copy PIN'}</Button>
+                    <Link to="/exam?demo=1" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-plum px-6 text-sm font-bold text-white hover:bg-plum-light">
+                      Practice demo now <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                  <p className="text-xs text-slate-400">Real past-question unlocking with this PIN is the next step. For now, you can practise the demo CBT.</p>
+                </div>
+              ) : !authSession ? (
+                step === 'email' ? (
+                  <form onSubmit={sendLink} className="space-y-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Step 1</p>
+                      <h2 className="mt-1 flex items-center gap-2 text-lg font-black text-slate-900">
+                        <Mail className="h-5 w-5 text-plum" /> Sign in with your email
+                      </h2>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                        We’ll send a sign-in link and a 6-digit code. No password needed.
+                      </p>
+                    </div>
+                    <Field label="Email address" htmlFor="practice-email">
+                      <Input
+                        id="practice-email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        placeholder="you@example.com"
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                      />
+                    </Field>
+                    <Button type="submit" className="w-full" loading={busy}>
+                      Continue
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                    <p className="text-center text-xs text-slate-400">By continuing, you agree to sign in to {schoolName}.</p>
+                  </form>
+                ) : (
+                  <form onSubmit={verifyCode} className="space-y-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Step 1</p>
+                      <h2 className="mt-1 text-lg font-black text-slate-900">Enter the 6-digit code</h2>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-500">Check your inbox (and spam). The same email also contains a sign-in link.</p>
+                    </div>
+                    <Field label="6-digit code" htmlFor="practice-code">
+                      <Input
+                        id="practice-code"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        pattern="[0-9]*"
+                        maxLength={8}
+                        required
+                        placeholder="123456"
+                        className="text-center text-lg tracking-[0.4em]"
+                        value={code}
+                        onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+                      />
+                    </Field>
+                    <Button type="submit" className="w-full" loading={busy} disabled={code.length < 6}>
+                      Verify and continue
+                    </Button>
+                    <button
+                      type="button"
+                      className="w-full text-center text-xs font-semibold text-slate-500 hover:text-plum"
+                      onClick={() => { setStep('email'); setCode(''); setNotice(null); setError(null); }}
+                    >
+                      Use a different email
+                    </button>
+                  </form>
+                )
               ) : (
-                <form onSubmit={verifyCode} className="space-y-4">
-                  <Field
-                    label="6-digit code"
-                    htmlFor="practice-code"
-                    hint="Check your inbox (and spam). The same email also contains a sign-in link."
-                  >
-                    <Input
-                      id="practice-code"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      pattern="[0-9]*"
-                      maxLength={8}
-                      required
-                      placeholder="123456"
-                      className="text-center text-lg tracking-[0.4em]"
-                      value={code}
-                      onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
-                    />
-                  </Field>
-                  <Button type="submit" className="w-full" loading={busy} disabled={code.length < 6}>
-                    Verify and continue
-                  </Button>
+                <div className="space-y-5">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Step 2</p>
+                    <h2 className="mt-1 text-lg font-black text-slate-900">Get your PIN / token</h2>
+                    <p className="mt-1 text-sm text-slate-500">Signed in as <span className="font-semibold text-slate-700">{authSession.user.email}</span></p>
+                  </div>
+
+                  {hasUnusedPin && (
+                    <Alert tone="success" title="You already have a PIN">
+                      A PIN is already assigned to your account. You can enter it below to save it on this device.
+                    </Alert>
+                  )}
+
+                  {price > 0 ? (
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Practice PIN / token</p>
+                          <p className="mt-1 text-3xl font-black text-plum">{formatNaira(price)}</p>
+                          <p className="mt-1 text-xs text-slate-500">One-time payment · instant PIN delivery</p>
+                        </div>
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-plum/10 text-plum">
+                          <LockKeyhole className="h-6 w-6" />
+                        </div>
+                      </div>
+                      <Button type="button" className="mt-4 w-full" loading={buying} onClick={buyPin}>
+                        <ClipboardCheck className="h-4 w-4" /> Pay & get PIN
+                      </Button>
+                      <p className="mt-2 text-center text-xs text-slate-400">Secure payment by Paystack. Your PIN is issued instantly after verification.</p>
+                    </div>
+                  ) : (
+                    <Alert tone="info" title="PIN not required right now">
+                      No PIN price is configured for the current session. You can practise the demo CBT for free while real past-question access is being set up.
+                    </Alert>
+                  )}
+
+                  <div className="border-t border-slate-100 pt-4">
+                    <p className="text-sm font-bold text-slate-900">Already have a PIN / token?</p>
+                    <p className="mt-1 text-xs text-slate-500">Enter it here to save it on this device for when real past-question access is enabled.</p>
+                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                      <Input
+                        value={pinInput}
+                        onChange={(e) => setPinInput(e.target.value.toUpperCase())}
+                        placeholder="Enter PIN/token"
+                        className="font-mono tracking-wider"
+                      />
+                      <Button variant="secondary" onClick={saveEnteredPin} className="sm:shrink-0">
+                        <KeyRound className="h-4 w-4" /> Save PIN
+                      </Button>
+                    </div>
+                    {savedToken && (
+                      <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> PIN/token saved on this device.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Link to="/exam?demo=1" className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-plum px-6 text-sm font-bold text-white hover:bg-plum-light">
+                      Practice demo <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link to="/dashboard" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 hover:bg-slate-50">
+                      Dashboard
+                    </Link>
+                  </div>
+
                   <button
                     type="button"
                     className="w-full text-center text-xs font-semibold text-slate-500 hover:text-plum"
-                    onClick={() => {
+                    onClick={async () => {
+                      await supabase.auth.signOut();
+                      setIssuedPin(null);
                       setStep('email');
                       setCode('');
                       setNotice(null);
@@ -260,64 +459,14 @@ export default function Practice() {
                   >
                     Use a different email
                   </button>
-                </form>
-              )
-            ) : (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 text-sm text-slate-500">
-                  <KeyRound className="h-4 w-4 text-plum" />
-                  Signed in as <span className="font-semibold text-slate-700">{authSession.user.email}</span>
                 </div>
+              )}
+            </Card>
 
-                {price > 0 ? (
-                  <>
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
-                      <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-                        Practice PIN
-                      </p>
-                      <p className="mt-1 text-2xl font-black text-plum">{formatNaira(price)}</p>
-                    </div>
-                    <Button type="button" className="w-full" loading={buying} onClick={buyPin}>
-                      <ClipboardCheck className="h-4 w-4" /> Buy PIN with Paystack
-                    </Button>
-                    <p className="text-center text-xs text-slate-400">
-                      Payment is handled by Paystack. Your PIN is issued instantly.
-                    </p>
-                  </>
-                ) : (
-                  <Alert tone="info" title="PIN not required">
-                    No PIN price is configured for the current session. You can head straight to
-                    practice.
-                  </Alert>
-                )}
-
-                <Link
-                  to="/exam"
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50"
-                >
-                  Go to CBT practice
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-
-                <button
-                  type="button"
-                  className="w-full text-center text-xs font-semibold text-slate-500 hover:text-plum"
-                  onClick={async () => {
-                    await supabase.auth.signOut();
-                    setIssuedPin(null);
-                    setStep('email');
-                    setCode('');
-                  }}
-                >
-                  Use a different email
-                </button>
-              </div>
-            )}
-          </Card>
-
-          <p className="mt-6 text-center text-[11px] leading-relaxed text-slate-400">
-            Need help? Call 09055705575, 08035233432, 08119991614.
-          </p>
+            <p className="mt-4 text-center text-[11px] leading-relaxed text-slate-400">
+              Need help? Call 09055705575, 08035233432, 08119991614.
+            </p>
+          </div>
         </div>
       </main>
     </div>

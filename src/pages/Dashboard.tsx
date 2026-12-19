@@ -157,7 +157,7 @@ export default function Dashboard() {
   if (profile.isLoading) {
     return (
       <div className="flex items-center gap-3 text-sm text-slate-500">
-        <Spinner /> Loading your accountâ€¦
+        <Spinner /> Loading your account…
       </div>
     );
   }
@@ -170,7 +170,7 @@ export default function Dashboard() {
   if (jobApps.isLoading) {
     return (
       <div className="flex items-center gap-3 text-sm text-slate-500">
-        <Spinner /> Loading your dashboardâ€¦
+        <Spinner /> Loading your dashboard…
       </div>
     );
   }
@@ -205,7 +205,7 @@ export default function Dashboard() {
           <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Your application</p>
           <h2 className="text-lg font-black text-slate-900">{jobApplication.job_title}</h2>
           <p className="text-sm text-slate-500">
-            {jobApplication.department ?? 'â€”'} Â· {jobApplication.employment_type}
+            {jobApplication.department ?? '—'} · {jobApplication.employment_type}
           </p>
           <p className="text-sm text-slate-500">
             Current stage: <strong className="text-slate-900">{stage}</strong>
@@ -261,7 +261,7 @@ export default function Dashboard() {
   const actions: DashboardCard[] = [
     {
       title: 'Practice CBT (Demo)',
-      body: 'Start a free demo test now â€” WAEC, JAMB, GCE, Common Entrance, Post-UTME or job aptitude. 50 questions each, real CBT feel.',
+      body: 'Start a free demo test now — WAEC, JAMB, GCE, Common Entrance, Post-UTME or job aptitude. 50 questions each, real CBT feel.',
       icon: PlayCircle,
       to: '/exam?demo=1',
       cta: 'Start demo',
@@ -277,7 +277,7 @@ export default function Dashboard() {
     application
       ? {
           title: 'My application',
-          body: `${statusLabel(application.status)} Â· ${application.proposed_class} Â· ${application.application_no}. Track your admission progress.`,
+          body: `${statusLabel(application.status)} · ${application.proposed_class} · ${application.application_no}. Track your admission progress.`,
           icon: ClipboardList,
           to: '/progress',
           cta: 'View progress',
@@ -346,7 +346,7 @@ export default function Dashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {loading ? (
           <Card className="flex items-center gap-3 p-5 text-sm text-slate-500 sm:col-span-2 xl:col-span-4">
-            <Spinner /> Loading your dashboardâ€¦
+            <Spinner /> Loading your dashboard…
           </Card>
         ) : (
           actions.map((action) => (
@@ -360,7 +360,7 @@ export default function Dashboard() {
                 </div>
                 <h2 className="mt-4 text-sm font-bold text-slate-900 group-hover:text-plum">{action.title}</h2>
                 <p className="mt-1 text-sm leading-relaxed text-slate-500">{action.body}</p>
-                <p className={`mt-4 text-xs font-bold ${action.tone === 'primary' ? 'text-plum' : 'text-slate-500 group-hover:text-plum'}`}>{action.cta} â†’</p>
+                <p className={`mt-4 text-xs font-bold ${action.tone === 'primary' ? 'text-plum' : 'text-slate-500 group-hover:text-plum'}`}>{action.cta} →</p>
               </Card>
             </Link>
           ))
@@ -397,7 +397,7 @@ export default function Dashboard() {
                 <Badge tone={statusTone(application.status)}>{statusLabel(application.status)}</Badge>
               </div>
               <p className="text-sm font-bold text-slate-900">{application.application_no}</p>
-              <p className="text-sm text-slate-500">{application.proposed_class}{application.exam_no ? ` Â· Exam no. ${application.exam_no}` : ''}</p>
+              <p className="text-sm text-slate-500">{application.proposed_class}{application.exam_no ? ` · Exam no. ${application.exam_no}` : ''}</p>
               <Link to="/progress" className="inline-flex items-center gap-1 text-sm font-semibold text-plum hover:underline">
                 Track progress <ArrowRight className="h-4 w-4" />
               </Link>
@@ -423,7 +423,7 @@ export default function Dashboard() {
             <div>
               <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Your result</p>
               <h2 className="mt-1 text-lg font-black text-slate-900">
-                {myResult.data.class} Â· {myResult.data.exam_no ?? myResult.data.application_no}
+                {myResult.data.class} · {myResult.data.exam_no ?? myResult.data.application_no}
               </h2>
             </div>
             <Badge tone={myResult.data.outcome === 'SUCCESSFUL' ? 'green' : 'amber'}>
@@ -452,8 +452,8 @@ export default function Dashboard() {
               <tfoot>
                 <tr className="border-t-2 border-slate-200">
                   <td className="px-3 py-2 font-bold text-slate-900">Total</td>
-                  <td className="px-3 py-2 text-right font-black tabular-nums text-plum">{myResult.data.total ?? 'â€”'}</td>
-                  <td className="px-3 py-2 text-right text-xs text-slate-400">cut-off {myResult.data.cutoff ?? 'â€”'}</td>
+                  <td className="px-3 py-2 text-right font-black tabular-nums text-plum">{myResult.data.total ?? '—'}</td>
+                  <td className="px-3 py-2 text-right text-xs text-slate-400">cut-off {myResult.data.cutoff ?? '—'}</td>
                 </tr>
               </tfoot>
             </table>
@@ -473,6 +473,6 @@ export default function Dashboard() {
 
 function cnCard(primary: boolean): string {
   return primary
-    ? 'h-full border-plum/20 bg-plum/[0.03] p-5 transition-colors group-hover:border-plum/40 group-hover:bg-plum/[0.06]'
-    : 'h-full p-5 transition-colors group-hover:border-plum/40 group-hover:bg-plum/5';
+    ? 'card-lift card-glow h-full border-plum/20 bg-gradient-to-br from-plum/[0.06] to-white p-5 group-hover:border-plum/40'
+    : 'card-lift h-full border-slate-200/80 bg-white p-5 group-hover:border-plum/30 group-hover:bg-slate-50/60';
 }

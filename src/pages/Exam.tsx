@@ -141,7 +141,7 @@ export default function Exam() {
   if (exams.isLoading && !demoMode) {
     return (
       <div className="flex items-center gap-3 text-sm text-slate-500">
-        <Spinner /> Loading examinationsâ€¦
+        <Spinner /> Loading examinations…
       </div>
     );
   }
@@ -186,7 +186,7 @@ export default function Exam() {
               {isDemoRun && <Badge tone="amber">Demo practice</Badge>}
               <h1 className="text-lg font-black text-slate-900">{running.title}</h1>
             </div>
-            <p className="text-xs text-slate-400">{running.subject ?? 'â€”'} Â· {answered}/{total} answered</p>
+            <p className="text-xs text-slate-400">{running.subject ?? '—'} · {answered}/{total} answered</p>
           </div>
           <span className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold ${secondsLeft < 60 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}`}>
             <Clock className="h-4 w-4" /> {clock(secondsLeft)}
@@ -271,20 +271,32 @@ export default function Exam() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {DEMO_EXAMS.map((exam) => {
           const Icon = exam.kind === 'Job / Aptitude' ? FlaskConical : exam.kind === 'Common Entrance' ? GraduationCap : BookOpen;
+          const accent =
+            exam.kind === 'Job / Aptitude'
+              ? { ring: 'hover:border-amber-300', icon: 'bg-amber-50 text-amber-600 group-hover:bg-amber-100', pill: 'bg-amber-50 text-amber-700' }
+              : exam.kind === 'Common Entrance'
+                ? { ring: 'hover:border-emerald-300', icon: 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100', pill: 'bg-emerald-50 text-emerald-700' }
+                : exam.kind === 'GCE'
+                  ? { ring: 'hover:border-sky-300', icon: 'bg-sky-50 text-sky-600 group-hover:bg-sky-100', pill: 'bg-sky-50 text-sky-700' }
+                  : exam.kind === 'JAMB UTME'
+                    ? { ring: 'hover:border-violet-300', icon: 'bg-violet-50 text-violet-600 group-hover:bg-violet-100', pill: 'bg-violet-50 text-violet-700' }
+                    : exam.kind === 'Post-UTME'
+                      ? { ring: 'hover:border-rose-300', icon: 'bg-rose-50 text-rose-600 group-hover:bg-rose-100', pill: 'bg-rose-50 text-rose-700' }
+                      : { ring: 'hover:border-plum/30', icon: 'bg-plum/10 text-plum group-hover:bg-plum/15', pill: 'bg-plum/10 text-plum' };
           return (
-            <Card key={exam.id} className="flex h-full flex-col justify-between gap-3 p-4">
+            <Card key={exam.id} className={`card-lift group flex h-full flex-col justify-between gap-3 border-slate-200/80 bg-white p-4 ${accent.ring}`}>
               <div className="min-w-0">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-plum"><Icon className="h-4 w-4" /></span>
-                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">{exam.kind}</span>
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 ${accent.icon}`}><Icon className="h-4 w-4" /></span>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${accent.pill}`}>{exam.kind}</span>
                 </div>
-                <p className="mt-2 text-sm font-bold leading-snug text-slate-900">{exam.title}</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{exam.subject} Â· {exam.questions.length} qs Â· {exam.duration} min</p>
+                <p className="mt-3 text-sm font-bold leading-snug text-slate-900">{exam.title}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{exam.subject} · {exam.questions.length} qs · {exam.duration} min</p>
               </div>
-              <Button variant="secondary" size="sm" className="w-full" onClick={() => startDemo(exam)}>
+              <Button variant="secondary" size="sm" className="w-full transition-all duration-200 group-hover:border-plum/30 group-hover:bg-plum group-hover:text-white" onClick={() => startDemo(exam)}>
                 <PlayCircle className="h-4 w-4" /> Start demo
               </Button>
             </Card>
@@ -292,17 +304,27 @@ export default function Exam() {
         })}
       </div>
 
-      <Card className="space-y-3 border-plum/10 bg-white">
-        <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-plum/10 text-plum"><LockKeyhole className="h-5 w-5" /></span>
-          <div>
-            <p className="text-sm font-bold text-slate-900">Real past questions (PIN / token required)</p>
-            <p className="mt-1 text-sm leading-relaxed text-slate-500">Want real past questions for WAEC, GCE, JAMB, Common Entrance, Post-UTME, job tests and more? Get a practice PIN/token to unlock the full past-question bank. (Coming next.)</p>
+      <Card className="overflow-hidden border-0 bg-gradient-to-r from-[#10245F] via-[#1a3a8a] to-[#2a5bd7] p-0 text-white shadow-md">
+        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/20">
+              <LockKeyhole className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-sm font-bold text-white">Real past questions (PIN / token required)</p>
+              <p className="mt-1 text-sm leading-relaxed text-blue-100/90">
+                Want real past questions for WAEC, GCE, JAMB, Common Entrance, Post-UTME, job tests and more? Get a PIN/token to unlock the full past-question bank.
+              </p>
+            </div>
           </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link to="/practice" className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-plum px-4 text-sm font-bold text-white hover:bg-plum-light"><LockKeyhole className="h-4 w-4" /> Get PIN / token</Link>
-          <Link to="/dashboard" className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 hover:bg-slate-50">Go to dashboard</Link>
+          <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col">
+            <Link to="/practice" className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-bold text-[#10245F] shadow-sm transition hover:bg-blue-50">
+              <LockKeyhole className="h-4 w-4" /> Get PIN / token
+            </Link>
+            <Link to="/dashboard" className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 text-sm font-bold text-white transition hover:bg-white/15">
+              Go to dashboard
+            </Link>
+          </div>
         </div>
       </Card>
 
@@ -317,7 +339,7 @@ export default function Exam() {
               <div>
                 <p className="text-sm font-bold text-slate-900">{exam.title}</p>
                 <p className="text-xs text-slate-400">
-                  {exam.job_title ? `${exam.job_title} Â· ` : exam.class_level ? `${exam.class_level} Â· ` : ''}{exam.subject ?? 'â€”'} Â· {exam.questions} questions Â· {exam.duration} minutes
+                  {exam.job_title ? `${exam.job_title} · ` : exam.class_level ? `${exam.class_level} · ` : ''}{exam.subject ?? '—'} · {exam.questions} questions · {exam.duration} minutes
                 </p>
               </div>
               {exam.attempt?.status === 'SUBMITTED' ? (
