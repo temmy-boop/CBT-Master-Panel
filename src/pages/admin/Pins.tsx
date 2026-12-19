@@ -49,11 +49,14 @@ export default function Pins() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div>
+            <div>
         <h1 className="text-2xl font-black tracking-tight text-plum">Registration PINs</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Generate a batch for the current session. Codes are shown once — only the hash is
-          stored.
+          Generate a batch for the current session. Codes are shown once — only the hash is stored.
+        </p>
+        <p className="mt-2 text-sm text-slate-500">
+          For <span className="font-semibold text-slate-700">Practice CBT (real past questions)</span> PIN/token price, set it in{' '}
+          <a href="/admin/sessions" className="font-semibold text-plum hover:underline">Admin → Sessions</a> (PIN / token price).
         </p>
       </div>
 

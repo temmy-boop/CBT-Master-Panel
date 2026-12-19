@@ -144,10 +144,11 @@ export default function Sessions() {
                   </select>
                 </Field>
 
-                <Field label="PIN price (₦)" htmlFor={`pin-${item.id}`}>
+                                <Field label="PIN / token price (₦)" htmlFor={`pin-${item.id}`} hint="Used for Practice CBT real past-question access.">
                   <Input
                     id={`pin-${item.id}`}
                     type="number"
+                    min={0}
                     defaultValue={item.pin_price}
                     onBlur={(event) => update(item.id, { pin_price: Number(event.target.value) })}
                   />
