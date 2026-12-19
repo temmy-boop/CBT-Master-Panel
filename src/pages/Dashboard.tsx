@@ -265,7 +265,6 @@ export default function Dashboard() {
       icon: PlayCircle,
       to: '/exam?demo=1',
       cta: 'Start demo',
-      tone: 'primary',
     },
     {
       title: 'Real past questions (PIN)',
