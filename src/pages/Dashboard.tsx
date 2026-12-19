@@ -2,15 +2,15 @@ import { Link, Navigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
-  Briefcase,
   CalendarClock,
   ClipboardCheck,
   ClipboardList,
-  CreditCard,
   FileSearch,
-  FileText,
   GraduationCap,
   KeyRound,
+  LockKeyhole,
+  PlayCircle,
+  Sparkles,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useProfile } from '@/auth/useProfile';
@@ -36,6 +36,8 @@ interface DashboardCard {
   body: string;
   icon: LucideIcon;
   to: string;
+  cta: string;
+  tone?: 'primary' | 'default';
 }
 
 interface JobApplication {
@@ -103,33 +105,6 @@ function statusTone(status: string): 'green' | 'amber' | 'blue' {
   return 'blue';
 }
 
-const START_STEPS: DashboardCard[] = [
-  {
-    title: 'Buy a registration PIN',
-    body: 'Pay the registration fee with Paystack. Your PIN arrives by email and WhatsApp.',
-    icon: CreditCard,
-    to: '/apply',
-  },
-  {
-    title: 'Complete your application',
-    body: 'Fill the JSS 1 application form, upload your passport and submit.',
-    icon: ClipboardList,
-    to: '/apply',
-  },
-  {
-    title: 'Sit the entrance examination',
-    body: 'Your examination number and centre are issued after submission.',
-    icon: GraduationCap,
-    to: '/exam',
-  },
-  {
-    title: 'Check your result',
-    body: 'Results are published here and at the public result checker.',
-    icon: FileSearch,
-    to: '/results',
-  },
-];
-
 export default function Dashboard() {
   const profile = useProfile();
   const { session } = useAuth();
@@ -182,14 +157,12 @@ export default function Dashboard() {
   if (profile.isLoading) {
     return (
       <div className="flex items-center gap-3 text-sm text-slate-500">
-        <Spinner /> Loading your account…
+        <Spinner /> Loading your accountâ€¦
       </div>
     );
   }
 
   const role = profile.data?.role;
-
-  // Staff belong in the console, not the applicant dashboard.
   if (role && STAFF_ROLES.includes(role)) {
     return <Navigate to="/admin" replace />;
   }
@@ -197,7 +170,7 @@ export default function Dashboard() {
   if (jobApps.isLoading) {
     return (
       <div className="flex items-center gap-3 text-sm text-slate-500">
-        <Spinner /> Loading your dashboard…
+        <Spinner /> Loading your dashboardâ€¦
       </div>
     );
   }
@@ -229,18 +202,13 @@ export default function Dashboard() {
         </div>
 
         <Card className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-            Your application
-          </p>
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Your application</p>
           <h2 className="text-lg font-black text-slate-900">{jobApplication.job_title}</h2>
           <p className="text-sm text-slate-500">
-            {jobApplication.department ?? '—'} · {jobApplication.employment_type}
+            {jobApplication.department ?? 'â€”'} Â· {jobApplication.employment_type}
           </p>
           <p className="text-sm text-slate-500">
             Current stage: <strong className="text-slate-900">{stage}</strong>
-          </p>
-          <p className="text-xs text-slate-400">
-            Invited {new Date(jobApplication.created_at).toLocaleDateString()}
           </p>
         </Card>
 
@@ -250,47 +218,34 @@ export default function Dashboard() {
               <CalendarClock className="h-4 w-4" /> Interview scheduled
             </p>
             <p className="text-sm font-black text-slate-900">
-              {new Date(jobApplication.interview_at).toLocaleString([], {
-                dateStyle: 'full',
-                timeStyle: 'short',
-              })}
+              {new Date(jobApplication.interview_at).toLocaleString([], { dateStyle: 'full', timeStyle: 'short' })}
             </p>
-            {jobApplication.interview_location && (
-              <p className="text-sm text-slate-600">{jobApplication.interview_location}</p>
-            )}
-            {jobApplication.interview_notes && (
-              <p className="text-sm leading-relaxed text-slate-500">
-                {jobApplication.interview_notes}
-              </p>
-            )}
+            {jobApplication.interview_location && <p className="text-sm text-slate-600">{jobApplication.interview_location}</p>}
+            {jobApplication.interview_notes && <p className="text-sm leading-relaxed text-slate-500">{jobApplication.interview_notes}</p>}
           </Card>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
+          <Link to="/exam?demo=1" className="group block">
+            <Card className="h-full p-5 transition-colors group-hover:border-plum/40 group-hover:bg-plum/5">
+              <div className="flex items-start justify-between gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-plum/10 text-plum"><Sparkles className="h-5 w-5" /></span>
+                <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-plum" />
+              </div>
+              <h2 className="mt-3 text-sm font-bold text-slate-900 group-hover:text-plum">Practice demo CBT</h2>
+              <p className="mt-1 text-sm leading-relaxed text-slate-500">Free demo questions (WAEC, JAMB, GCE, Common Entrance, Post-UTME, job tests).</p>
+            </Card>
+          </Link>
           <Link to="/exam" className="group block">
             <Card className="h-full p-5 transition-colors group-hover:border-plum/40 group-hover:bg-plum/5">
               <div className="flex items-start justify-between gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-plum/10 text-plum">
-                  <ClipboardCheck className="h-5 w-5" />
-                </span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-plum/10 text-plum"><ClipboardCheck className="h-5 w-5" /></span>
                 <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-plum" />
               </div>
-              <h2 className="mt-3 text-sm font-bold text-slate-900 group-hover:text-plum">
-                Entrance test
-              </h2>
+              <h2 className="mt-3 text-sm font-bold text-slate-900 group-hover:text-plum">Your assigned test</h2>
               <p className="mt-1 text-sm leading-relaxed text-slate-500">{testBody}</p>
             </Card>
           </Link>
-
-          <Card className="p-5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-plum/10 text-plum">
-              <Briefcase className="h-5 w-5" />
-            </span>
-            <h2 className="mt-3 text-sm font-bold text-slate-900">Need help?</h2>
-            <p className="mt-1 text-sm leading-relaxed text-slate-500">
-              Contact the school's HR office quoting the role you applied for.
-            </p>
-          </Card>
         </div>
       </div>
     );
@@ -301,110 +256,174 @@ export default function Dashboard() {
     ? [application.first_name, application.surname].filter(Boolean).join(' ')
     : profile.data?.full_name;
   const hasPin = Boolean(pinStatus.data?.has_unused_pin);
-  const resultBody = myResult.data
-    ? 'Your result is published. Open the public copy to view the breakdown.'
-    : 'Your result appears here once the school publishes it.';
-
-  const steps: DashboardCard[] = application
-    ? [
-        {
-          title: 'Application status',
-          body: `${statusLabel(application.status)} · ${application.proposed_class} · ${application.application_no}. Tap to track your admission progress.`,
-          icon: ClipboardList,
-          to: '/progress',
-        },
-        {
-          title: 'Examination slip',
-          body: application.exam_no
-            ? `Exam number ${application.exam_no}. Print your slip and centre details.`
-            : 'Your slip is available here once an examination number is issued.',
-          icon: FileText,
-          to: `/slip/${encodeURIComponent(application.application_no)}`,
-        },
-        {
-          title: 'Sit the entrance examination',
-          body: 'Take your computer-based papers and see your score.',
-          icon: GraduationCap,
-          to: '/exam',
-        },
-        {
-          title: 'Check your result',
-          body: resultBody,
-          icon: FileSearch,
-          to: '/results',
-        },
-      ]
-    : hasPin
-      ? [
-          {
-            title: 'Continue your application',
-            body: 'Your registration PIN is ready. Enter it to complete and submit the application form.',
-            icon: KeyRound,
-            to: '/apply',
-          },
-          {
-            title: 'Application status',
-            body: 'Not submitted yet. Finish the form to start the admission process.',
-            icon: ClipboardList,
-            to: '/progress',
-          },
-          {
-            title: 'Sit the entrance examination',
-            body: 'Your papers appear here after you submit your application.',
-            icon: GraduationCap,
-            to: '/exam',
-          },
-          {
-            title: 'Check your result',
-            body: resultBody,
-            icon: FileSearch,
-            to: '/results',
-          },
-        ]
-      : START_STEPS;
-
   const loading = apps.isLoading || pinStatus.isLoading || myResult.isLoading;
 
+  const actions: DashboardCard[] = [
+    {
+      title: 'Practice CBT (Demo)',
+      body: 'Start a free demo test now â€” WAEC, JAMB, GCE, Common Entrance, Post-UTME or job aptitude. 50 questions each, real CBT feel.',
+      icon: PlayCircle,
+      to: '/exam?demo=1',
+      cta: 'Start demo',
+      tone: 'primary',
+    },
+    {
+      title: 'Real past questions (PIN)',
+      body: 'Get a PIN/token to unlock real past questions and full exam practice. Pay and start instantly.',
+      icon: LockKeyhole,
+      to: '/practice',
+      cta: 'Get PIN / token',
+    },
+    application
+      ? {
+          title: 'My application',
+          body: `${statusLabel(application.status)} Â· ${application.proposed_class} Â· ${application.application_no}. Track your admission progress.`,
+          icon: ClipboardList,
+          to: '/progress',
+          cta: 'View progress',
+        }
+      : hasPin
+        ? {
+            title: 'Continue application',
+            body: 'Your registration PIN is ready. Complete and submit your admission form.',
+            icon: KeyRound,
+            to: '/apply',
+            cta: 'Continue',
+          }
+        : {
+            title: 'Admission application',
+            body: 'Buy a registration PIN and apply for admission when the portal is open.',
+            icon: GraduationCap,
+            to: '/apply',
+            cta: 'Apply',
+          },
+    {
+      title: 'Check result',
+      body: myResult.data
+        ? 'Your result is published. View the full breakdown.'
+        : 'Results appear here once the school publishes them.',
+      icon: FileSearch,
+      to: '/results',
+      cta: 'View results',
+    },
+  ];
+
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-black tracking-tight text-plum">
-          Welcome{greetingName ? `, ${greetingName}` : ''}
-        </h1>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-          {role ? ROLE_LABELS[role] : 'Applicant'}
-          {currentSession.data && <Badge tone="blue">Session {currentSession.data.name}</Badge>}
-          {application && (
-            <Badge tone={statusTone(application.status)}>{statusLabel(application.status)}</Badge>
-          )}
-          {!application && hasPin && <Badge tone="green">PIN ready</Badge>}
-        </p>
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Candidate dashboard</p>
+          <h1 className="mt-1 text-2xl font-black tracking-tight text-plum">
+            Welcome{greetingName ? `, ${greetingName}` : ''}
+          </h1>
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+            {role ? ROLE_LABELS[role] : 'Applicant'}
+            {currentSession.data && <Badge tone="blue">Session {currentSession.data.name}</Badge>}
+            {application && <Badge tone={statusTone(application.status)}>{statusLabel(application.status)}</Badge>}
+            {!application && hasPin && <Badge tone="green">PIN ready</Badge>}
+          </p>
+        </div>
+        <Link
+          to="/exam?demo=1"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-plum px-5 text-sm font-bold text-white shadow-sm hover:bg-plum-light"
+        >
+          <PlayCircle className="h-4 w-4" /> Start demo CBT
+        </Link>
       </div>
 
       {!profile.data && (
         <Alert tone="warning" title="Profile not found">
-          Your account exists but no profile row was created. Ask an administrator to run the
-          profile trigger, or contact support.
+          Your account exists but no profile row was created. Ask an administrator to run the profile trigger, or contact support.
         </Alert>
       )}
 
       {portal.data && !portal.data.admissions_open && (
         <Alert tone="info" title="Admissions are currently closed">
-          You can still sign in, but new applications and payments are paused until the school
-          reopens the portal.
+          You can still sign in and practise demo CBT. New admission applications and payments are paused until the school reopens the portal.
         </Alert>
       )}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {loading ? (
+          <Card className="flex items-center gap-3 p-5 text-sm text-slate-500 sm:col-span-2 xl:col-span-4">
+            <Spinner /> Loading your dashboardâ€¦
+          </Card>
+        ) : (
+          actions.map((action) => (
+            <Link key={action.title} to={action.to} className="group block">
+              <Card className={cnCard(action.tone === 'primary')}>
+                <div className="flex items-start justify-between gap-3">
+                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${action.tone === 'primary' ? 'bg-plum text-white' : 'bg-plum/10 text-plum'}`}>
+                    <action.icon className="h-5 w-5" />
+                  </span>
+                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-plum" />
+                </div>
+                <h2 className="mt-4 text-sm font-bold text-slate-900 group-hover:text-plum">{action.title}</h2>
+                <p className="mt-1 text-sm leading-relaxed text-slate-500">{action.body}</p>
+                <p className={`mt-4 text-xs font-bold ${action.tone === 'primary' ? 'text-plum' : 'text-slate-500 group-hover:text-plum'}`}>{action.cta} â†’</p>
+              </Card>
+            </Link>
+          ))
+        )}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-5">
+        <Card className="space-y-3 lg:col-span-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Practice</p>
+              <h2 className="text-base font-black text-slate-900">Get exam-ready</h2>
+            </div>
+            <Badge tone="green">Free demo available</Badge>
+          </div>
+          <p className="text-sm leading-relaxed text-slate-500">
+            Practice with realistic CBT demos for <strong className="text-slate-700">WAEC/NECO, JAMB UTME, GCE, Common Entrance, Post-UTME</strong> and <strong className="text-slate-700">Job aptitude tests</strong>. Each demo has 50 questions and a timer.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/exam?demo=1" className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-plum px-4 text-sm font-bold text-white hover:bg-plum-light">
+              <PlayCircle className="h-4 w-4" /> Practice now
+            </Link>
+            <Link to="/practice" className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 hover:bg-slate-50">
+              <LockKeyhole className="h-4 w-4" /> Unlock real past questions
+            </Link>
+          </div>
+        </Card>
+
+        <Card className="space-y-3 lg:col-span-2">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Admission status</p>
+          {application ? (
+            <>
+              <div className="flex items-center gap-2">
+                <Badge tone={statusTone(application.status)}>{statusLabel(application.status)}</Badge>
+              </div>
+              <p className="text-sm font-bold text-slate-900">{application.application_no}</p>
+              <p className="text-sm text-slate-500">{application.proposed_class}{application.exam_no ? ` Â· Exam no. ${application.exam_no}` : ''}</p>
+              <Link to="/progress" className="inline-flex items-center gap-1 text-sm font-semibold text-plum hover:underline">
+                Track progress <ArrowRight className="h-4 w-4" />
+              </Link>
+            </>
+          ) : hasPin ? (
+            <>
+              <Badge tone="green">PIN ready</Badge>
+              <p className="text-sm text-slate-500">You have a registration PIN. Complete your application to get an exam number.</p>
+              <Link to="/apply" className="inline-flex items-center gap-1 text-sm font-semibold text-plum hover:underline">Continue application <ArrowRight className="h-4 w-4" /></Link>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-slate-500">No admission application yet. You can still practise CBT demos for free.</p>
+              <Link to="/apply" className="inline-flex items-center gap-1 text-sm font-semibold text-plum hover:underline">Start application <ArrowRight className="h-4 w-4" /></Link>
+            </>
+          )}
+        </Card>
+      </div>
 
       {myResult.data && (
         <Card className="space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-                Your result
-              </p>
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Your result</p>
               <h2 className="mt-1 text-lg font-black text-slate-900">
-                {myResult.data.class} ·{' '}
-                {myResult.data.exam_no ?? myResult.data.application_no}
+                {myResult.data.class} Â· {myResult.data.exam_no ?? myResult.data.application_no}
               </h2>
             </div>
             <Badge tone={myResult.data.outcome === 'SUCCESSFUL' ? 'green' : 'amber'}>
@@ -433,12 +452,8 @@ export default function Dashboard() {
               <tfoot>
                 <tr className="border-t-2 border-slate-200">
                   <td className="px-3 py-2 font-bold text-slate-900">Total</td>
-                  <td className="px-3 py-2 text-right font-black tabular-nums text-plum">
-                    {myResult.data.total ?? '—'}
-                  </td>
-                  <td className="px-3 py-2 text-right text-xs text-slate-400">
-                    cut-off {myResult.data.cutoff ?? '—'}
-                  </td>
+                  <td className="px-3 py-2 text-right font-black tabular-nums text-plum">{myResult.data.total ?? 'â€”'}</td>
+                  <td className="px-3 py-2 text-right text-xs text-slate-400">cut-off {myResult.data.cutoff ?? 'â€”'}</td>
                 </tr>
               </tfoot>
             </table>
@@ -446,38 +461,18 @@ export default function Dashboard() {
         </Card>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {loading ? (
-          <Card className="flex items-center gap-3 p-5 text-sm text-slate-500 sm:col-span-2">
-            <Spinner /> Loading your dashboard…
-          </Card>
-        ) : (
-          steps.map((step) => (
-            <Link key={step.title} to={step.to} className="group block">
-              <Card className="h-full p-5 transition-colors group-hover:border-plum/40 group-hover:bg-plum/5">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-plum/10 text-plum">
-                    <step.icon className="h-5 w-5" />
-                  </span>
-                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-plum" />
-                </div>
-                <h2 className="mt-3 text-sm font-bold text-slate-900 group-hover:text-plum">
-                  {step.title}
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-slate-500">{step.body}</p>
-              </Card>
-            </Link>
-          ))
-        )}
-      </div>
-
       <Card>
         <h2 className="text-sm font-bold text-slate-900">Need help?</h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-500">
-          If you have a question about your application, contact the admissions office quoting
-          your application number.
+          For admission questions, contact the admissions office with your application number. For practice PIN issues, use the Practice page support contacts.
         </p>
       </Card>
     </div>
   );
+}
+
+function cnCard(primary: boolean): string {
+  return primary
+    ? 'h-full border-plum/20 bg-plum/[0.03] p-5 transition-colors group-hover:border-plum/40 group-hover:bg-plum/[0.06]'
+    : 'h-full p-5 transition-colors group-hover:border-plum/40 group-hover:bg-plum/5';
 }

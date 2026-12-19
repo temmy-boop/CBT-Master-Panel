@@ -43,7 +43,7 @@ const NAV_GROUPS: { title?: string; items: NavItem[] }[] = [
     items: [
       { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: CANDIDATE_ROLES },
       { to: '/progress', label: 'My application', icon: FileText, roles: ['APPLICANT'] },
-      { to: '/exam', label: 'Examination', icon: ClipboardCheck, roles: ['APPLICANT', 'STUDENT'] },
+      { to: '/exam?demo=1', label: 'Practice CBT', icon: ClipboardCheck, roles: ['APPLICANT', 'STUDENT'] },
       { to: '/admin', label: 'Dashboard', icon: ShieldCheck, roles: STAFF_ROLES },
     ],
   },
