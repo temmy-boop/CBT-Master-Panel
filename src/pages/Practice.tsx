@@ -147,6 +147,32 @@ export default function Practice() {
     setNotice('Signed in. You can now get your PIN/token below.');
   }
 
+  // @ts-ignore
+async function verifyEnteredPin() {
+    const value = pinInput.trim().toUpperCase();
+    if (!value) {
+      setError('Enter a PIN/token first.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const { data, error: rpcError } = await supabase.rpc('check_pin', { p_code: value });
+      if (rpcError) throw rpcError;
+      if (data === true) {
+        saveToken(value);
+        setSavedToken(value);
+        setNotice('PIN/token verified successfully. Real past-question access is now unlocked.');
+        setError(null);
+      } else {
+        setError('Invalid or already-used PIN/token. Please check and try again.');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not verify PIN.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function buyPin() {
     if (!authSession?.user.email || !session.data) return;
     setError(null);
@@ -434,6 +460,30 @@ export default function Practice() {
                         <CheckCircle2 className="h-3.5 w-3.5" /> PIN/token saved on this device.
                       </p>
                     )}
+
+                    {hasUnusedPin && (
+                      <Alert tone="success" title="You already have a PIN">
+                        A PIN is already assigned to your account. Enter it below to unlock real past-question practice.
+                      </Alert>
+                    )}
+
+                    {Boolean(pinInput) || hasUnusedPin && (`
+                      <div className="mt-5 border-t border-slate-200 pt-5">
+                        <p className="text-sm font-bold uppercase tracking-wide text-slate-400">Verify PIN / token</p>
+                        <p className="mt-2 text-sm text-slate-500">Enter the PIN/token you received to unlock real past-question CBT practice.</p>
+                        <Input
+                          value={pinInput}
+                          onChange={(e) => setPinInput(e.target.value.toUpperCase())}
+                          placeholder="PIN/token"
+                          className="font-mono tracking-wider mt-3"
+                        />
+                        <Button variant="secondary" onClick={verifyEnteredPin} className="mt-3 w-full">
+                          <KeyRound className="h-4 w-4" /> Verify
+                        </Button>
+                        {error && <Alert tone="error">{error}</Alert>}
+                        {notice && <Alert tone="success">{notice}</Alert>}
+                      </div>
+                    `)}
                   </div>
 
                   <div className="flex flex-col gap-2 sm:flex-row">
