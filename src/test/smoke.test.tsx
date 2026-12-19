@@ -22,9 +22,9 @@ describe('role helpers', () => {
     expect(homeFor('FINANCE')).toBe('/admin');
   });
 
-  it('sends applicants and parents to their dashboard', () => {
-    expect(homeFor('APPLICANT')).toBe('/dashboard');
-    expect(homeFor('PARENT')).toBe('/dashboard');
+  it('sends applicants and parents to the demo CBT practice', () => {
+    expect(homeFor('APPLICANT')).toBe('/exam?demo=1');
+    expect(homeFor('PARENT')).toBe('/exam?demo=1');
   });
 
   it('checks role membership', () => {

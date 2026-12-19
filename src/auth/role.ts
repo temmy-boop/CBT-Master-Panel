@@ -21,13 +21,11 @@ export function homeFor(role: UserRole): string {
     case 'EXAM_OFFICER':
     case 'FINANCE':
       return '/admin';
-    case 'PARENT':
-      return '/dashboard';
     case 'STUDENT':
-      return '/dashboard';
     case 'APPLICANT':
+    case 'PARENT':
     default:
-      return '/dashboard';
+      return '/exam?demo=1';
   }
 }
 
