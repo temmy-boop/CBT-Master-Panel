@@ -12,6 +12,23 @@ const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const PAYSTACK_SECRET = (Deno.env.get('PAYSTACK_SECRET_KEY') ?? '').trim();
 
+async function paystackSecret(admin: ReturnType<typeof createClient>): Promise<string> {
+  // The admin portal stores both test and live keys; verification must use the
+  // same mode the payment popup used.
+  const { data: platform } = await admin
+    .from('platform_settings')
+    .select('paystack_mode, paystack_secret_key, paystack_test_secret_key')
+    .eq('id', 1)
+    .maybeSingle();
+
+  const mode = platform?.paystack_mode === 'live' ? 'live' : 'test';
+  const configured = mode === 'live'
+    ? platform?.paystack_secret_key
+    : platform?.paystack_test_secret_key || platform?.paystack_secret_key;
+
+  return String(configured || PAYSTACK_SECRET || '').trim();
+}
+
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const SALT = 'CBTPRACTICE_PIN_V1';
 
@@ -65,7 +82,8 @@ Deno.serve(async (req) => {
     const reference = typeof body?.reference === 'string' ? body.reference.trim() : '';
     if (!reference) return json({ error: 'A payment reference is required.' }, 400);
 
-    if (!PAYSTACK_SECRET) {
+    const secret = await paystackSecret(admin);
+    if (!secret) {
       return json({ error: 'Payments are not configured yet.' }, 500);
     }
 
@@ -99,7 +117,7 @@ Deno.serve(async (req) => {
     // Verify with Paystack (the secret key never leaves the server).
     const verifyRes = await fetch(
       `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
-      { headers: { Authorization: `Bearer ${PAYSTACK_SECRET}` } },
+      { headers: { Authorization: `Bearer ${secret}` } },
     );
 
     const payload = await verifyRes.json().catch(() => null);

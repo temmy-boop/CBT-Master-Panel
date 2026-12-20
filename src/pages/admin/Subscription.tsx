@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import PaystackPop from '@paystack/inline-js';
 import { CheckCircle2, CreditCard } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { functionErrorMessage } from '@/lib/functionError';
 import { useAuth } from '@/auth/context';
-import { Alert, Badge, Button, Card, Spinner } from '@/components/ui';
+import { Alert, Badge, Button, Card, Field, Input, PasswordInput, Spinner } from '@/components/ui';
 import { Flash } from '@/components/ui/Flash';
 
 interface Plan {
@@ -24,6 +25,15 @@ interface Subscription {
   plans: Plan[];
 }
 
+interface PaystackStatus {
+  mode: 'test' | 'live';
+  live_public_key: string;
+  live_has_secret: boolean;
+  test_public_key: string;
+  test_has_secret: boolean;
+  updated_at: string | null;
+}
+
 function naira(value: number): string {
   return new Intl.NumberFormat('en-NG', {
     style: 'currency',
@@ -37,6 +47,12 @@ export default function Subscription() {
   const { session } = useAuth();
   const [busyPlan, setBusyPlan] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
+
+  const [mode, setMode] = useState<'test' | 'live'>('test');
+  const [livePublic, setLivePublic] = useState('');
+  const [liveSecret, setLiveSecret] = useState('');
+  const [testPublic, setTestPublic] = useState('');
+  const [testSecret, setTestSecret] = useState('');
 
   const data = useQuery({
     queryKey: ['admin', 'subscription'],
@@ -56,13 +72,36 @@ export default function Subscription() {
     },
   });
 
+  const keyStatus = useQuery({
+    queryKey: ['admin', 'paystack'],
+    queryFn: async (): Promise<PaystackStatus> => {
+      const { data, error } = await supabase.rpc('admin_paystack_status');
+      if (error) throw error;
+      return data as PaystackStatus;
+    },
+  });
+
+  useEffect(() => {
+    if (!keyStatus.data) return;
+    setMode(keyStatus.data.mode);
+    setLivePublic(keyStatus.data.live_public_key ?? '');
+    setTestPublic(keyStatus.data.test_public_key ?? '');
+  }, [keyStatus.data]);
+
   const pay = useMutation({
     mutationFn: async ({ plan, reference }: { plan: Plan; reference: string }) => {
       const { data: result, error } = await supabase.functions.invoke('verify-subscription-payment', {
         body: { reference, planId: plan.id },
       });
-      if (error) throw new Error('Payment could not be verified. Contact the owner if you were debited.');
-      if ((result as { error?: string })?.error) throw new Error((result as { error: string }).error);
+      if (error || (result as { error?: string })?.error) {
+        throw new Error(
+          await functionErrorMessage(
+            error,
+            result,
+            'Payment could not be verified. Contact the owner if you were debited.',
+          ),
+        );
+      }
       return result as { expires_at: string };
     },
     onSuccess: () => {
@@ -71,6 +110,28 @@ export default function Subscription() {
     },
     onError: (err: Error) => setMessage({ tone: 'error', text: err.message }),
     onSettled: () => setBusyPlan(null),
+  });
+
+  const saveKeys = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc('admin_save_paystack_keys', {
+        p_mode: mode,
+        p_live_public: livePublic.trim(),
+        p_live_secret: liveSecret.trim(),
+        p_test_public: testPublic.trim(),
+        p_test_secret: testSecret.trim(),
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      setLiveSecret('');
+      setTestSecret('');
+      setMessage({ tone: 'success', text: 'Paystack keys saved.' });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'paystack'] });
+      queryClient.invalidateQueries({ queryKey: ['owner-paystack-public'] });
+      queryClient.invalidateQueries({ queryKey: ['paystack-public-key'] });
+    },
+    onError: (err: Error) => setMessage({ tone: 'error', text: err.message }),
   });
 
   function startPayment(plan: Plan) {
@@ -100,6 +161,14 @@ export default function Subscription() {
     });
   }
 
+  if (data.isError) {
+    return (
+      <Alert tone="error" title="Could not load subscription">
+        {data.error?.message ?? 'Please refresh and try again.'}
+      </Alert>
+    );
+  }
+
   if (data.isLoading) {
     return (
       <div className="flex items-center gap-3 text-sm text-slate-500">
@@ -127,6 +196,84 @@ export default function Subscription() {
       </div>
 
       {message && <Flash message={message} onDone={() => setMessage(null)} />}
+
+      <Card className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <CreditCard className="h-4 w-4 text-plum" /> Paystack keys (owner account)
+          </h2>
+          <Badge tone={mode === 'test' ? 'amber' : 'green'}>
+            {mode === 'test' ? 'Test mode' : 'Live mode'}
+          </Badge>
+        </div>
+        <p className="text-xs leading-relaxed text-slate-500">
+          Store both test and live keys here. The selected mode is used by the payment popup and by
+          server-side verification, so they always match. Leave a secret blank to keep the saved one.
+        </p>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-bold uppercase tracking-wide text-slate-400">Mode</span>
+          <Button
+            size="sm"
+            variant={mode === 'test' ? 'primary' : 'secondary'}
+            onClick={() => setMode('test')}
+          >
+            Test
+          </Button>
+          <Button
+            size="sm"
+            variant={mode === 'live' ? 'primary' : 'secondary'}
+            onClick={() => setMode('live')}
+          >
+            Live
+          </Button>
+          {keyStatus.data?.test_has_secret && mode === 'test' && (
+            <Badge tone="green">Test secret saved</Badge>
+          )}
+          {keyStatus.data?.live_has_secret && mode === 'live' && (
+            <Badge tone="green">Live secret saved</Badge>
+          )}
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Test public key" htmlFor="test-public">
+            <Input
+              id="test-public"
+              value={testPublic}
+              placeholder="pk_test_xxxxxxxx"
+              onChange={(event) => setTestPublic(event.target.value)}
+            />
+          </Field>
+          <Field label="Test secret key" htmlFor="test-secret">
+            <PasswordInput
+              id="test-secret"
+              value={testSecret}
+              placeholder={keyStatus.data?.test_has_secret ? '••••••••  (unchanged)' : 'sk_test_xxxxxxxx'}
+              onChange={(event) => setTestSecret(event.target.value)}
+            />
+          </Field>
+          <Field label="Live public key" htmlFor="live-public">
+            <Input
+              id="live-public"
+              value={livePublic}
+              placeholder="pk_live_xxxxxxxx"
+              onChange={(event) => setLivePublic(event.target.value)}
+            />
+          </Field>
+          <Field label="Live secret key" htmlFor="live-secret">
+            <PasswordInput
+              id="live-secret"
+              value={liveSecret}
+              placeholder={keyStatus.data?.live_has_secret ? '••••••••  (unchanged)' : 'sk_live_xxxxxxxx'}
+              onChange={(event) => setLiveSecret(event.target.value)}
+            />
+          </Field>
+        </div>
+
+        <Button onClick={() => saveKeys.mutate()} loading={saveKeys.isPending}>
+          Save keys
+        </Button>
+      </Card>
 
       <Card className="flex flex-wrap items-center justify-between gap-4">
         <div>

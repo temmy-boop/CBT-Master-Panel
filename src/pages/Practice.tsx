@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import PaystackPop from '@paystack/inline-js';
 import { supabase } from '@/lib/supabase';
+import { functionErrorMessage } from '@/lib/functionError';
 import { env } from '@/lib/env';
 import { usePaystackPublicKey } from '@/hooks/usePaystack';
 import { useAuth } from '@/auth/context';
@@ -214,12 +215,16 @@ export default function Practice() {
             body: { reference: transaction.reference },
           });
 
-          if (fnError) {
-            throw new Error('We could not verify that payment. Contact support if you were debited.');
-          }
-
           const issued = (data as { code?: string } | null)?.code;
-          if (!issued) throw new Error('Payment verified but no PIN was returned.');
+          if (fnError || !issued) {
+            throw new Error(
+              await functionErrorMessage(
+                fnError,
+                data,
+                'We could not verify that payment. Contact support if you were debited.',
+              ),
+            );
+          }
 
           setIssuedPin(issued);
           setPinInput(issued);

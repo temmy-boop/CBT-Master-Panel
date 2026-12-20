@@ -52,13 +52,17 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (!plan) return json({ error: 'Unknown plan.' }, 400);
 
-    // Owner's collection keys.
+    // Owner's collection keys: test/live are both stored in the admin portal.
     const { data: platform } = await admin
       .from('platform_settings')
-      .select('paystack_secret_key')
+      .select('paystack_mode, paystack_secret_key, paystack_test_secret_key')
       .eq('id', 1)
       .maybeSingle();
-    const secret = String(platform?.paystack_secret_key || FALLBACK_SECRET || '').trim();
+    const mode = platform?.paystack_mode === 'live' ? 'live' : 'test';
+    const configured = mode === 'live'
+      ? platform?.paystack_secret_key
+      : platform?.paystack_test_secret_key || platform?.paystack_secret_key;
+    const secret = String(configured || FALLBACK_SECRET || '').trim();
     if (!secret) return json({ error: 'Payments are not configured.' }, 500);
 
     const verifyRes = await fetch(

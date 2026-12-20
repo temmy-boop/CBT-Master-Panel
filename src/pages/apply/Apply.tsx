@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, ChevronLeft, ChevronRight, KeyRound, Loader2, Upload } from 'lucide-react';
 import PaystackPop from '@paystack/inline-js';
 import { supabase } from '@/lib/supabase';
+import { functionErrorMessage } from '@/lib/functionError';
 import { usePaystackPublicKey } from '@/hooks/usePaystack';
 import { useAuth } from '@/auth/context';
 import { useProfile } from '@/auth/useProfile';
@@ -260,10 +261,16 @@ export default function Apply() {
             body: { reference: transaction.reference, school_slug: search.get('school') || null },
           });
 
-          if (fnError) throw new Error('We could not verify that payment. Contact the school if you were debited.');
-
           const code = (data as { code?: string } | null)?.code;
-          if (!code) throw new Error('Payment verified but no PIN was returned.');
+          if (fnError || !code) {
+            throw new Error(
+              await functionErrorMessage(
+                fnError,
+                data,
+                'We could not verify that payment. Contact the school if you were debited.',
+              ),
+            );
+          }
 
           setPin(code);
           setBuying(false);
