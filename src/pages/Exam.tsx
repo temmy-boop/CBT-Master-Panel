@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, Clock, FlaskConical, GraduationCap, LockKeyhole, PlayCircle, Send, Sparkles } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { readPracticeToken } from '@/lib/practiceToken';
 import { Alert, Badge, Button, Card, Spinner } from '@/components/ui';
 import { DEMO_EXAMS, type DemoExam } from '@/data/demoExams';
 
@@ -23,6 +24,7 @@ export default function Exam() {
   const queryClient = useQueryClient();
   const [search] = useSearchParams();
   const demoMode = search.get('demo') === '1' || search.get('mode') === 'demo';
+  const hasPracticeToken = Boolean(readPracticeToken());
 
   const [active, setActive] = useState<ActiveExam | null>(null);
   const [demoRun, setDemoRun] = useState<DemoRun | null>(null);
@@ -318,8 +320,12 @@ export default function Exam() {
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col">
-            <Link to="/practice" className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-bold text-[#10245F] shadow-sm transition hover:bg-blue-50">
-              <LockKeyhole className="h-4 w-4" /> Get PIN / token
+            <Link
+              to={hasPracticeToken ? '/read-cbt-test' : '/practice'}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-bold text-[#10245F] shadow-sm transition hover:bg-blue-50"
+            >
+              <LockKeyhole className="h-4 w-4" />
+              {hasPracticeToken ? 'Read CBT Test' : 'Get PIN / token'}
             </Link>
             <Link to="/dashboard" className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 text-sm font-bold text-white transition hover:bg-white/15">
               Go to dashboard

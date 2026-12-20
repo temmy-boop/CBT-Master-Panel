@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
+  BookOpen,
   ChevronDown,
   LayoutDashboard,
   LogOut,
@@ -44,6 +45,7 @@ const NAV_GROUPS: { title?: string; items: NavItem[] }[] = [
       { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: CANDIDATE_ROLES },
       { to: '/progress', label: 'My application', icon: FileText, roles: ['APPLICANT'] },
       { to: '/exam?demo=1', label: 'Practice CBT', icon: ClipboardCheck, roles: ['APPLICANT', 'STUDENT'] },
+      { to: '/read-cbt-test', label: 'Read CBT Test', icon: BookOpen, roles: ['APPLICANT', 'STUDENT', 'PARENT'] },
       { to: '/admin', label: 'Dashboard', icon: ShieldCheck, roles: STAFF_ROLES },
     ],
   },

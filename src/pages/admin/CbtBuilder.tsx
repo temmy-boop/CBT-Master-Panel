@@ -19,7 +19,7 @@ interface Exam {
   id: string;
   title: string;
   subject: string | null;
-  purpose: 'JAMB' | 'NECO' | 'WAEC' | 'COMMON_ENTRANCE' | 'RECRUITMENT' | 'GENERIC';
+  purpose: 'JAMB' | 'NECO' | 'WAEC' | 'COMMON_ENTRANCE' | 'RECRUITMENT' | 'PRACTICE' | 'GENERIC';
   job_opening_id: string | null;
   class_level: string | null;
   duration: number;
@@ -50,7 +50,7 @@ export default function CbtBuilder() {
   const [form, setForm] = useState({
     title: '',
     subject: '',
-    purpose: 'GENERIC' as 'JAMB' | 'NECO' | 'WAEC' | 'COMMON_ENTRANCE' | 'RECRUITMENT' | 'GENERIC',
+    purpose: 'GENERIC' as 'JAMB' | 'NECO' | 'WAEC' | 'COMMON_ENTRANCE' | 'RECRUITMENT' | 'PRACTICE' | 'GENERIC',
     job_opening_id: '',
     class_level: '',
     duration: '45',
@@ -254,7 +254,9 @@ export default function CbtBuilder() {
       <div>
         <h1 className="text-2xl font-black tracking-tight text-plum">CBT builder</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Create a computer-based test; candidates see it once it is Published.
+          Create a computer-based test; candidates see it once it is Published. Published practice
+          papers (Purpose: Practice CBT, JAMB, WAEC, NECO, Generic, etc.) appear on the candidate
+          Read CBT Test page after they verify a Practice CBT PIN/token.
         </p>
       </div>
 
@@ -282,7 +284,7 @@ export default function CbtBuilder() {
               onChange={(e) =>
                 setForm({
                   ...form,
-                  purpose: e.target.value as 'JAMB' | 'NECO' | 'WAEC' | 'COMMON_ENTRANCE' | 'RECRUITMENT' | 'GENERIC',
+                  purpose: e.target.value as 'JAMB' | 'NECO' | 'WAEC' | 'COMMON_ENTRANCE' | 'RECRUITMENT' | 'PRACTICE' | 'GENERIC',
                   job_opening_id: '',
                 })
               }
@@ -292,6 +294,7 @@ export default function CbtBuilder() {
               <option value="WAEC">WAEC</option>
               <option value="COMMON_ENTRANCE">Common Entrance</option>
               <option value="RECRUITMENT">Jobs Recruitment</option>
+              <option value="PRACTICE">Practice CBT (PIN)</option>
               <option value="GENERIC">Generic CBT</option>
             </select>
           </Field>

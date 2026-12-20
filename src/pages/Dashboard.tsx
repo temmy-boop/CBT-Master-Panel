@@ -18,6 +18,7 @@ import { useAuth } from '@/auth/context';
 import { ROLE_LABELS, STAFF_ROLES } from '@/auth/role';
 import { useCurrentSession } from '@/hooks/usePortal';
 import { supabase } from '@/lib/supabase';
+import { readPracticeToken } from '@/lib/practiceToken';
 import { Alert, Badge, Card, Spinner } from '@/components/ui';
 
 interface ApplicationSummary {
@@ -256,6 +257,7 @@ export default function Dashboard() {
     ? [application.first_name, application.surname].filter(Boolean).join(' ')
     : profile.data?.full_name;
   const hasPin = Boolean(pinStatus.data?.has_unused_pin);
+  const hasPracticeToken = Boolean(readPracticeToken());
   const loading = apps.isLoading || pinStatus.isLoading || myResult.isLoading;
 
   const actions: DashboardCard[] = [
@@ -267,11 +269,13 @@ export default function Dashboard() {
       cta: 'Start demo',
     },
     {
-      title: 'Real past questions (PIN)',
-      body: 'Get a PIN/token to unlock real past questions and full exam practice. Pay and start instantly.',
+      title: hasPracticeToken ? 'Read CBT Test' : 'Real past questions (PIN)',
+      body: hasPracticeToken
+        ? 'Your PIN/token is ready. Open the published past-question papers and take a timed CBT test.'
+        : 'Get a PIN/token to unlock real past questions and full exam practice. Pay and start instantly.',
       icon: LockKeyhole,
-      to: '/practice',
-      cta: 'Get PIN / token',
+      to: hasPracticeToken ? '/read-cbt-test' : '/practice',
+      cta: hasPracticeToken ? 'Start test' : 'Get PIN / token',
     },
     application
       ? {
@@ -382,8 +386,12 @@ export default function Dashboard() {
             <Link to="/exam?demo=1" className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-plum px-4 text-sm font-bold text-white hover:bg-plum-light">
               <PlayCircle className="h-4 w-4" /> Practice now
             </Link>
-            <Link to="/practice" className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 hover:bg-slate-50">
-              <LockKeyhole className="h-4 w-4" /> Unlock real past questions
+            <Link
+              to={hasPracticeToken ? '/read-cbt-test' : '/practice'}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 hover:bg-slate-50"
+            >
+              <LockKeyhole className="h-4 w-4" />
+              {hasPracticeToken ? 'Read CBT Test' : 'Unlock real past questions'}
             </Link>
           </div>
         </Card>

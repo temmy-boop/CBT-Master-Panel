@@ -35,6 +35,7 @@ import AdmissionLetter from '@/pages/AdmissionLetter';
 import Progress from '@/pages/Progress';
 import Results from '@/pages/Results';
 import Practice from '@/pages/Practice';
+import ReadCbtTest from '@/pages/ReadCbtTest';
 import ResetPassword from '@/pages/ResetPassword';
 import Forbidden from '@/pages/Forbidden';
 import NotFound from '@/pages/NotFound';
@@ -118,6 +119,14 @@ export default function App() {
           element={
             <RequireRole roles={CANDIDATE_ROLES}>
               <Exam />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/read-cbt-test"
+          element={
+            <RequireRole roles={CANDIDATE_ROLES}>
+              <ReadCbtTest />
             </RequireRole>
           }
         />

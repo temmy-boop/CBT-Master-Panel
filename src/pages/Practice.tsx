@@ -16,6 +16,7 @@ import {
 import PaystackPop from '@paystack/inline-js';
 import { supabase } from '@/lib/supabase';
 import { functionErrorMessage } from '@/lib/functionError';
+import { readPracticeToken, savePracticeToken } from '@/lib/practiceToken';
 import { env } from '@/lib/env';
 import { usePaystackPublicKey } from '@/hooks/usePaystack';
 import { useAuth } from '@/auth/context';
@@ -29,24 +30,6 @@ function formatNaira(value: number): string {
     currency: 'NGN',
     maximumFractionDigits: 0,
   }).format(value);
-}
-
-const TOKEN_KEY = 'cbt_practice_token';
-
-function readSavedToken(): string {
-  try {
-    return localStorage.getItem(TOKEN_KEY) ?? '';
-  } catch {
-    return '';
-  }
-}
-
-function saveToken(value: string) {
-  try {
-    localStorage.setItem(TOKEN_KEY, value.trim());
-  } catch {
-    // ignore
-  }
 }
 
 export default function Practice() {
@@ -65,8 +48,8 @@ export default function Practice() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [issuedPin, setIssuedPin] = useState<string | null>(null);
-  const [pinInput, setPinInput] = useState(readSavedToken());
-  const [savedToken, setSavedToken] = useState(readSavedToken());
+  const [pinInput, setPinInput] = useState(readPracticeToken());
+  const [savedToken, setSavedToken] = useState(readPracticeToken());
   const [unlocked, setUnlocked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [hasUnusedPin, setHasUnusedPin] = useState(false);
@@ -168,7 +151,7 @@ export default function Practice() {
       if (rpcError) throw rpcError;
 
       if (data === true) {
-        saveToken(value);
+        savePracticeToken(value);
         setSavedToken(value);
         setUnlocked(true);
         setNotice('PIN/token verified. Real past-question practice is unlocked on this device.');
@@ -228,7 +211,7 @@ export default function Practice() {
 
           setIssuedPin(issued);
           setPinInput(issued);
-          saveToken(issued);
+          savePracticeToken(issued);
           setSavedToken(issued);
           setUnlocked(true);
           setNotice('PIN/token issued successfully. Keep it safe.');
@@ -261,7 +244,7 @@ export default function Practice() {
       setError('Enter a PIN/token first.');
       return;
     }
-    saveToken(value);
+    savePracticeToken(value);
     setSavedToken(value);
     setError(null);
     setNotice('PIN/token saved on this device. Tap Verify to unlock real past-question practice.');
@@ -410,12 +393,18 @@ export default function Practice() {
                       <Copy className="h-4 w-4" /> {copied ? 'Copied' : 'Copy PIN'}
                     </Button>
                     <Link
-                      to="/exam?demo=1"
+                      to="/read-cbt-test"
                       className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-plum px-6 text-sm font-bold text-white hover:bg-plum-light"
                     >
-                      Practice demo now <ArrowRight className="h-4 w-4" />
+                      Read CBT Test <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
+                  <Link
+                    to="/exam?demo=1"
+                    className="inline-block text-xs font-semibold text-slate-500 hover:text-plum"
+                  >
+                    Or try a free demo first
+                  </Link>
                 </div>
               ) : !authSession ? (
                 step === 'email' ? (
@@ -580,14 +569,28 @@ export default function Practice() {
                         <p className="flex items-center gap-2 font-semibold">
                           <ShieldCheck className="h-4 w-4" /> Real past-question practice unlocked.
                         </p>
+                        <Link
+                          to="/read-cbt-test"
+                          className="mt-2 inline-flex items-center gap-1.5 font-bold underline underline-offset-2"
+                        >
+                          Read CBT Test <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
                       </div>
                     )}
                   </div>
 
                   <div className="flex flex-col gap-2 sm:flex-row">
+                    {(savedToken || unlocked) && (
+                      <Link
+                        to="/read-cbt-test"
+                        className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-plum px-6 text-sm font-bold text-white hover:bg-plum-light"
+                      >
+                        Read CBT Test <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    )}
                     <Link
                       to="/exam?demo=1"
-                      className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-plum px-6 text-sm font-bold text-white hover:bg-plum-light"
+                      className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-6 text-sm font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       Practice demo <ArrowRight className="h-4 w-4" />
                     </Link>
