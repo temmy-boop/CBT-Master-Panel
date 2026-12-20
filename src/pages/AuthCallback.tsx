@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
-import { homeFor } from '@/auth/role';
+import { homeFor, roleFromAuth, STAFF_ROLES } from '@/auth/role';
 import { FullPageLoader, Alert } from '@/components/ui';
 import type { UserRole } from '@/types/database';
 
@@ -44,7 +44,8 @@ export default function AuthCallback() {
 
       if (cancelled) return;
 
-      const role = ((profile?.role as UserRole | undefined) ?? 'APPLICANT');
+      // Auth metadata is authoritative; profiles can be stale or missing.
+      const role = roleFromAuth(auth.user) ?? ((profile?.role as UserRole | undefined) ?? 'APPLICANT');
 
       let next: string | null = null;
       try {
@@ -54,7 +55,10 @@ export default function AuthCallback() {
         next = null;
       }
 
-      if (next && next.startsWith('/')) {
+      // Never bounce a staff user back into a candidate-only page.
+      const isCandidatePath = /^\/(dashboard|progress|exam)(\?|\/|$)/.test(next ?? '');
+      const isStaff = role === 'SUPER_ADMIN' || STAFF_ROLES.includes(role as (typeof STAFF_ROLES)[number]);
+      if (next && next.startsWith('/') && !(isStaff && isCandidatePath)) {
         navigate(next, { replace: true });
         return;
       }

@@ -34,6 +34,17 @@ export function canAccess(role: UserRole | null | undefined, allowed: readonly U
   return allowed.includes(role);
 }
 
+interface AuthLikeUser {
+  app_metadata?: Record<string, unknown> | null;
+  user_metadata?: Record<string, unknown> | null;
+}
+
+/** The authoritative role lives in auth metadata; profiles are only a mirror. */
+export function roleFromAuth(user: AuthLikeUser | null | undefined): UserRole | null {
+  const role = user?.app_metadata?.role ?? user?.user_metadata?.role;
+  return typeof role === 'string' && role in ROLE_LABELS ? (role as UserRole) : null;
+}
+
 export const STAFF_ROLES: readonly UserRole[] = [
   'ADMIN',
   'REGISTRAR',

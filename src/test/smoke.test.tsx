@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Button } from '@/components/ui';
-import { canAccess, homeFor, ROLE_LABELS } from '@/auth/role';
+import { canAccess, homeFor, roleFromAuth, ROLE_LABELS } from '@/auth/role';
 
 describe('Button', () => {
   it('renders its label', () => {
@@ -36,5 +36,14 @@ describe('role helpers', () => {
   it('labels every role', () => {
     expect(ROLE_LABELS.APPLICANT).toBe('Applicant');
     expect(Object.values(ROLE_LABELS)).toHaveLength(8);
+  });
+
+  it('prefers the authoritative auth role over user metadata', () => {
+    expect(
+      roleFromAuth({ app_metadata: { role: 'ADMIN' }, user_metadata: { role: 'APPLICANT' } }),
+    ).toBe('ADMIN');
+    expect(roleFromAuth({ user_metadata: { role: 'STUDENT' } })).toBe('STUDENT');
+    expect(roleFromAuth({ app_metadata: { role: 'UNKNOWN' } })).toBeNull();
+    expect(roleFromAuth(null)).toBeNull();
   });
 });

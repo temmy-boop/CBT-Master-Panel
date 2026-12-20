@@ -5,7 +5,7 @@ import { SuperShell } from '@/components/layout/SuperShell';
 import { MaintenanceGate } from '@/components/MaintenanceGate';
 import { RequireAuth, RequireRole } from '@/auth/guards';
 import { useAuth } from '@/auth/context';
-import { ADMIN_ROLES, STAFF_ROLES } from '@/auth/role';
+import { ADMIN_ROLES, CANDIDATE_ROLES, STAFF_ROLES } from '@/auth/role';
 import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
 import AuthCallback from '@/pages/AuthCallback';
@@ -97,9 +97,30 @@ export default function App() {
           </RequireAuth>
         }
       >
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/progress" element={<Progress />} />
-        <Route path="/exam" element={<Exam />} />
+        <Route
+          path="/dashboard"
+          element={
+            <RequireRole roles={CANDIDATE_ROLES}>
+              <Dashboard />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/progress"
+          element={
+            <RequireRole roles={CANDIDATE_ROLES}>
+              <Progress />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/exam"
+          element={
+            <RequireRole roles={CANDIDATE_ROLES}>
+              <Exam />
+            </RequireRole>
+          }
+        />
         <Route
           path="/admin/cbt"
           element={
