@@ -113,7 +113,7 @@ Deno.serve(async (req) => {
       .eq('id', app.session_id)
       .maybeSingle();
 
-    const school = settings?.school_name ?? 'Lariken International College';
+    const school = settings?.school_name ?? 'CBT Master Panel';
     const fullName = [app.surname, app.first_name, app.middle_name].filter(Boolean).join(' ');
 
     const languages = Array.isArray(app.languages)

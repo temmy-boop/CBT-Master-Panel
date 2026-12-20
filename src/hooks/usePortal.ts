@@ -67,7 +67,7 @@ export function useSettings() {
       const { data, error } = await supabase
         .from('settings')
         .select(
-          'id, school_name, short_name, address, phone, email, website, logo_url, primary_color, accent_color, registrar_name, registrar_title',
+          'id, school_name, short_name, address, phone, email, website, logo_url, primary_color, accent_color, registrar_name, registrar_title, practice_pin_price',
         )
         .eq('id', 1)
         .maybeSingle();

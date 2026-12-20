@@ -97,8 +97,8 @@ Deno.serve(async (req) => {
       .eq('id', job.school_id)
       .maybeSingle();
 
-    const schoolName = school?.name ?? 'Lariken International College';
-    const site = (req.headers.get('origin') ?? 'https://lariken-admission.vercel.app').replace(
+    const schoolName = school?.name ?? 'CBT Master Panel';
+    const site = (req.headers.get('origin') ?? 'https://cbt-master-panel.vercel.app').replace(
       /\/+$/,
       '',
     );

@@ -39,7 +39,7 @@ export async function sendEmail(
   to: string,
   subject: string,
   html: string,
-  fromName = 'Lariken International College',
+  fromName = 'CBT Master Panel',
 ): Promise<{ ok: boolean; error?: string }> {
   if (!emailConfigured) return { ok: false, error: 'Email is not configured.' };
 

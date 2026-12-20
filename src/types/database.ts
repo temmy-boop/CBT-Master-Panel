@@ -45,6 +45,8 @@ export interface SchoolSettings {
   accent_color: string;
   registrar_name: string | null;
   registrar_title: string | null;
+  /** Price of a Practice CBT PIN/token. Separate from the admission PIN price. */
+  practice_pin_price: number;
 }
 
 export interface PortalState {
