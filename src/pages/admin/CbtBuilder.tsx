@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as XLSX from 'xlsx';
 import { Download, Plus, Save, Trash2, Upload } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { categoryLabel } from '@/lib/examCatalog';
 import { Alert, Badge, Button, Card, Field, Input, Spinner } from '@/components/ui';
 import { Flash } from '@/components/ui/Flash';
 // CLASS_OPTIONS kept for backward compatibility; general CBT uses empty class filtering
@@ -15,11 +16,27 @@ interface Question {
   class?: string;
 }
 
+type ExamPurpose =
+  | 'WAEC'
+  | 'NECO'
+  | 'JAMB'
+  | 'BECE'
+  | 'NABTEB'
+  | 'GCE'
+  | 'COMMON_ENTRANCE'
+  | 'POST_UTME'
+  | 'JOB'
+  | 'APTITUDE'
+  | 'PRACTICE'
+  | 'GENERIC'
+  | 'RECRUITMENT';
+
 interface Exam {
   id: string;
   title: string;
   subject: string | null;
-  purpose: 'JAMB' | 'NECO' | 'WAEC' | 'COMMON_ENTRANCE' | 'RECRUITMENT' | 'PRACTICE' | 'GENERIC';
+  purpose: ExamPurpose;
+  year: number | null;
   job_opening_id: string | null;
   class_level: string | null;
   duration: number;
@@ -50,7 +67,8 @@ export default function CbtBuilder() {
   const [form, setForm] = useState({
     title: '',
     subject: '',
-    purpose: 'GENERIC' as 'JAMB' | 'NECO' | 'WAEC' | 'COMMON_ENTRANCE' | 'RECRUITMENT' | 'PRACTICE' | 'GENERIC',
+    purpose: 'GENERIC' as ExamPurpose,
+    year: '',
     job_opening_id: '',
     class_level: '',
     duration: '45',
@@ -164,7 +182,7 @@ export default function CbtBuilder() {
       const { data, error: queryError } = await supabase
         .from('exams')
         .select(
-          'id, title, subject, purpose, job_opening_id, class_level, duration, total_marks, pass_mark, questions, status',
+          'id, title, subject, purpose, year, job_opening_id, class_level, duration, total_marks, pass_mark, questions, status',
         )
         .order('created_at', { ascending: false });
       if (queryError) throw queryError;
@@ -192,6 +210,7 @@ export default function CbtBuilder() {
           title: form.title,
           subject: form.subject,
           purpose: form.purpose,
+          year: form.year ? Number(form.year) : null,
           job_opening_id: form.purpose === 'RECRUITMENT' ? form.job_opening_id : null,
           class_level: form.purpose === 'RECRUITMENT' ? null : form.class_level,
           duration: Number(form.duration),
@@ -207,7 +226,7 @@ export default function CbtBuilder() {
       setError(null);
       setNotice('Examination saved.');
       setEditing(null);
-      setForm({ title: '', subject: '', purpose: 'GENERIC', job_opening_id: '', class_level: '', duration: '45', total_marks: '100', pass_mark: '50', status: 'Draft' });
+      setForm({ title: '', subject: '', purpose: 'GENERIC', year: '', job_opening_id: '', class_level: '', duration: '45', total_marks: '100', pass_mark: '50', status: 'Draft' });
       setQuestions([]);
       queryClient.invalidateQueries({ queryKey: ['admin', 'exams'] });
     },
@@ -229,6 +248,7 @@ export default function CbtBuilder() {
       title: exam.title,
       subject: exam.subject ?? '',
       purpose: exam.purpose ?? 'GENERIC',
+      year: exam.year ? String(exam.year) : '',
       job_opening_id: exam.job_opening_id ?? '',
       class_level: exam.class_level ?? '',
       duration: String(exam.duration),
@@ -254,9 +274,10 @@ export default function CbtBuilder() {
       <div>
         <h1 className="text-2xl font-black tracking-tight text-plum">CBT builder</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Create a computer-based test; candidates see it once it is Published. Published practice
-          papers (Purpose: Practice CBT, JAMB, WAEC, NECO, Generic, etc.) appear on the candidate
-          Read CBT Test page after they verify a Practice CBT PIN/token.
+          Create a computer-based test; candidates see it once it is Published. Published papers
+          (WAEC, NECO, JAMB, BECE, NABTEB, GCE, Common Entrance, Post-UTME, Job Aptitude, etc.) appear
+          on the candidate Read CBT Test page after they verify a Practice CBT PIN/token. Set the
+          year so candidates can pick it from the year selector.
         </p>
       </div>
 
@@ -276,7 +297,7 @@ export default function CbtBuilder() {
           <Field label="Subject" htmlFor="exam-subject">
             <Input id="exam-subject" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} />
           </Field>
-          <Field label="Purpose" htmlFor="exam-purpose">
+          <Field label="Purpose" htmlFor="exam-purpose" hint="This is the category candidates select on Read CBT Test.">
             <select
               id="exam-purpose"
               className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
@@ -284,20 +305,39 @@ export default function CbtBuilder() {
               onChange={(e) =>
                 setForm({
                   ...form,
-                  purpose: e.target.value as 'JAMB' | 'NECO' | 'WAEC' | 'COMMON_ENTRANCE' | 'RECRUITMENT' | 'PRACTICE' | 'GENERIC',
+                  purpose: e.target.value as ExamPurpose,
                   job_opening_id: '',
                 })
               }
             >
-              <option value="JAMB">JAMB</option>
+              <option value="WAEC">WAEC / SSCE</option>
               <option value="NECO">NECO</option>
-              <option value="WAEC">WAEC</option>
+              <option value="JAMB">JAMB UTME</option>
+              <option value="BECE">BECE</option>
+              <option value="NABTEB">NABTEB</option>
+              <option value="GCE">GCE</option>
               <option value="COMMON_ENTRANCE">Common Entrance</option>
-              <option value="RECRUITMENT">Jobs Recruitment</option>
+              <option value="POST_UTME">Post-UTME</option>
+              <option value="JOB">Job Aptitude</option>
+              <option value="APTITUDE">General Aptitude</option>
               <option value="PRACTICE">Practice CBT (PIN)</option>
               <option value="GENERIC">Generic CBT</option>
+              <option value="RECRUITMENT">Jobs Recruitment</option>
             </select>
           </Field>
+          {form.purpose !== 'RECRUITMENT' && (
+            <Field label="Year" htmlFor="exam-year" hint="Shown in the candidate year selector.">
+              <Input
+                id="exam-year"
+                type="number"
+                min={1980}
+                max={2100}
+                value={form.year}
+                placeholder="e.g. 2024"
+                onChange={(e) => setForm({ ...form, year: e.target.value })}
+              />
+            </Field>
+          )}
           {form.purpose === 'RECRUITMENT' ? (
             <Field label="Vacancy" htmlFor="exam-vacancy" hint="Invited candidates for this vacancy see the test.">
               <select
@@ -470,7 +510,9 @@ export default function CbtBuilder() {
                         ? `Recruitment · ${
                             jobs.data?.find((job) => job.id === exam.job_opening_id)?.title ?? 'Vacancy'
                           }`
-                        : exam.class_level ?? 'All classes'}
+                        : `${categoryLabel(exam.purpose)}${exam.year ? ` ${exam.year}` : ''} · ${
+                            exam.class_level ?? 'All classes'
+                          }`}
                     </p>
                   </td>
                   <td className="px-4 py-3 tabular-nums text-slate-600">{exam.questions.length}</td>

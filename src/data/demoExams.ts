@@ -1,10 +1,25 @@
 export interface DemoQuestion { id: string; text: string; options: string[]; answer: number; }
-export interface DemoExam { id: string; kind: string; title: string; subject: string; duration: number; questions: DemoQuestion[]; }
+export interface DemoExam {
+  id: string;
+  kind: string;
+  category: string;
+  year: number;
+  title: string;
+  subject: string;
+  duration: number;
+  questions: DemoQuestion[];
+}
 
-export const DEMO_EXAMS: DemoExam[] = [
+type BaseDemoExam = Omit<DemoExam, 'category' | 'year'> & {
+  category?: string;
+  year?: number;
+};
+
+const BASE_DEMO_EXAMS: BaseDemoExam[] = [
   {
     id: "demo-waec-neco",
-    kind: "WAEC/NECO",
+    kind: "WAEC",
+    category: "WAEC",
     title: "WAEC/SSCE Practice (Demo)",
     subject: "English & General",
     duration: 40,
@@ -51,3 +66,76 @@ export const DEMO_EXAMS: DemoExam[] = [
     questions: [{"id": "a1", "text": "If a product costs N2,500 and is sold at a 20% discount, what is the selling price?", "options": ["N2,000", "N2,200", "N1,800", "N2,300"], "answer": 0}, {"id": "a2", "text": "Which number comes next in the sequence: 2, 4, 8, 16, ___?", "options": ["18", "24", "32", "20"], "answer": 2}, {"id": "a3", "text": "A team completes a task in 6 days. How many days will it take two identical teams working together?", "options": ["12 days", "6 days", "3 days", "2 days"], "answer": 2}, {"id": "a4", "text": "Choose the word that best completes the analogy: Book is to Reading as Fork is to ___.", "options": ["Drawing", "Eating", "Writing", "Cooking"], "answer": 1}, {"id": "a5", "text": "Which of the following best describes \"professionalism\"?", "options": ["Arriving late but working hard", "Doing the minimum required", "Consistently meeting standards with integrity", "Avoiding responsibility"], "answer": 2}, {"id": "a6", "text": "If 3 workers can paint a house in 12 days, how many days will 6 workers take?", "options": ["3", "6", "9", "24"], "answer": 1}, {"id": "a7", "text": "What is 35% of 200?", "options": ["35", "50", "70", "85"], "answer": 2}, {"id": "a8", "text": "Choose the odd one out:", "options": ["Apple", "Mango", "Carrot", "Orange"], "answer": 2}, {"id": "a9", "text": "A train travels 120 km in 2 hours. What is its speed?", "options": ["40 km/h", "50 km/h", "60 km/h", "120 km/h"], "answer": 2}, {"id": "a10", "text": "Which word is closest in meaning to \"efficient\"?", "options": ["Wasteful", "Productive", "Slow", "Careless"], "answer": 1}, {"id": "a11", "text": "If all Bloops are Razzies and all Razzies are Lazzies, then all Bloops are definitely Lazzies. This is:", "options": ["True", "False", "Cannot be determined", "Sometimes true"], "answer": 0}, {"id": "a12", "text": "What is the next number: 3, 6, 9, 12, ___?", "options": ["14", "15", "16", "18"], "answer": 1}, {"id": "a13", "text": "A customer complains angrily. The best first response is to:", "options": ["Argue back", "Listen calmly and acknowledge the issue", "Ignore them", "Walk away"], "answer": 1}, {"id": "a14", "text": "Find the missing number: 1, 4, 9, 16, ___", "options": ["20", "24", "25", "36"], "answer": 2}, {"id": "a15", "text": "Which of these is most important in teamwork?", "options": ["Competition", "Communication", "Secrecy", "Independence"], "answer": 1}, {"id": "a16", "text": "If a shirt costs N4,000 after a 20% discount, what was the original price?", "options": ["N4,800", "N5,000", "N5,200", "N6,000"], "answer": 1}, {"id": "a17", "text": "Choose the correct sentence.", "options": ["Their going to the meeting.", "They're going to the meeting.", "There going to the meeting.", "They going to the meeting."], "answer": 1}, {"id": "a18", "text": "A clock shows 3:15. What is the angle between the hour and minute hands?", "options": ["0°", "7.5°", "15°", "30°"], "answer": 1}, {"id": "a19", "text": "Which quality is most valued in a job candidate?", "options": ["Lateness", "Reliability", "Dishonesty", "Carelessness"], "answer": 1}, {"id": "a20", "text": "If 8x = 64, x = ?", "options": ["6", "7", "8", "9"], "answer": 2}, {"id": "a21", "text": "Rearrange 'CIFAOC' to form a word.", "options": ["COFFIC", "OFFICE", "FACIOC", "FOCICA"], "answer": 1}, {"id": "a22", "text": "What is 1/4 expressed as a percentage?", "options": ["10%", "20%", "25%", "40%"], "answer": 2}, {"id": "a23", "text": "Which comes next: Monday, Wednesday, Friday, ___?", "options": ["Saturday", "Sunday", "Tuesday", "Thursday"], "answer": 1}, {"id": "a24", "text": "A meeting starts at 9:45 AM and lasts 1 hour 30 minutes. When does it end?", "options": ["10:45 AM", "11:00 AM", "11:15 AM", "11:30 AM"], "answer": 2}, {"id": "a25", "text": "The best way to handle confidential information is to:", "options": ["Share with friends", "Post online", "Keep it secure", "Discuss publicly"], "answer": 2}, {"id": "a26", "text": "If you buy 3 items at N450 each, how much do you pay?", "options": ["N1,250", "N1,350", "N1,450", "N1,500"], "answer": 1}, {"id": "a27", "text": "Which number is the odd one out: 2, 3, 5, 9, 11?", "options": ["2", "3", "9", "11"], "answer": 2}, {"id": "a28", "text": "An employee who takes initiative is:", "options": ["lazy", "proactive", "passive", "uninterested"], "answer": 1}, {"id": "a29", "text": "What is the average of 10, 20, 30, 40?", "options": ["20", "25", "30", "35"], "answer": 1}, {"id": "a30", "text": "Choose the best synonym for \"deadline\".", "options": ["Extension", "Time limit", "Beginning", "Delay"], "answer": 1}, {"id": "a31", "text": "A rectangle has length 10cm and width 4cm. What is its area?", "options": ["14 cm²", "28 cm²", "40 cm²", "80 cm²"], "answer": 2}, {"id": "a32", "text": "Which of the following is an example of good customer service?", "options": ["Keeping customers waiting", "Listening and resolving issues", "Ignoring complaints", "Being rude"], "answer": 1}, {"id": "a33", "text": "If 5 pens cost N750, how much does 1 pen cost?", "options": ["N100", "N120", "N150", "N200"], "answer": 2}, {"id": "a34", "text": "What is the next letter: A, C, E, G, ___?", "options": ["H", "I", "J", "K"], "answer": 1}, {"id": "a35", "text": "A project deadline is tomorrow and you need help. You should:", "options": ["Hide the problem", "Ask for support early", "Blame others", "Do nothing"], "answer": 1}, {"id": "a36", "text": "What is 15²?", "options": ["125", "200", "225", "250"], "answer": 2}, {"id": "a37", "text": "Which word means the opposite of \"expand\"?", "options": ["Grow", "Increase", "Shrink", "Extend"], "answer": 2}, {"id": "a38", "text": "If a staff works 8 hours a day for 5 days, how many hours in a week?", "options": ["35", "40", "45", "48"], "answer": 1}, {"id": "a39", "text": "Choose the correct option: The report ____ submitted yesterday.", "options": ["is", "was", "were", "are"], "answer": 1}, {"id": "a40", "text": "Find the simple interest on N5,000 at 10% for 1 year.", "options": ["N50", "N500", "N5,000", "N50,000"], "answer": 1}, {"id": "a41", "text": "Which of these shows good time management?", "options": ["Procrastinating", "Planning tasks", "Missing deadlines", "Arriving late"], "answer": 1}, {"id": "a42", "text": "What is 0.5 × 0.2?", "options": ["0.01", "0.1", "1.0", "0.7"], "answer": 1}, {"id": "a43", "text": "In a team, conflict should be:", "options": ["Ignored", "Resolved respectfully", "Escalated immediately", "Used to blame others"], "answer": 1}, {"id": "a44", "text": "Complete the series: 100, 90, 80, 70, ___?", "options": ["50", "55", "60", "65"], "answer": 2}, {"id": "a45", "text": "Which is the most professional email greeting?", "options": ["Hey!", "Dear Sir/Madam,", "Yo,", "What's up?"], "answer": 1}, {"id": "a46", "text": "If 12 items cost N3,600, what is the cost per item?", "options": ["N200", "N250", "N300", "N350"], "answer": 2}, {"id": "a47", "text": "A good leader should be able to:", "options": ["micromanage everyone", "communicate clearly", "avoid decisions", "take all credit"], "answer": 1}, {"id": "a48", "text": "Which number is a multiple of both 3 and 4?", "options": ["9", "10", "12", "15"], "answer": 2}, {"id": "a49", "text": "What does KPI stand for?", "options": ["Key Performance Indicator", "Key Product Index", "Known Performance Issue", "Keep People Informed"], "answer": 0}, {"id": "a50", "text": "If a meeting is scheduled for 14:00, what time is that in 12-hour format?", "options": ["2:00 AM", "4:00 PM", "2:00 PM", "12:00 PM"], "answer": 2}],
   },
 ];
+
+const CATEGORY_BY_KIND: Record<string, string> = {
+  WAEC: 'WAEC',
+  'WAEC/NECO': 'WAEC',
+  NECO: 'NECO',
+  'JAMB UTME': 'JAMB',
+  BECE: 'BECE',
+  NABTEB: 'NABTEB',
+  GCE: 'GCE',
+  'Common Entrance': 'COMMON_ENTRANCE',
+  'Post-UTME': 'POST_UTME',
+  'Job / Aptitude': 'JOB',
+};
+
+const YEARS_BY_CATEGORY: Record<string, number[]> = {
+  WAEC: [2024, 2023],
+  NECO: [2024, 2023],
+  JAMB: [2025, 2024],
+  BECE: [2024, 2023],
+  NABTEB: [2024, 2023],
+  GCE: [2024, 2023],
+  COMMON_ENTRANCE: [2024, 2023],
+  POST_UTME: [2025, 2024],
+  JOB: [2024, 2023],
+};
+
+const waecBase = BASE_DEMO_EXAMS.find((exam) => exam.id === 'demo-waec-neco')!;
+const gceBase = BASE_DEMO_EXAMS.find((exam) => exam.id === 'demo-gce')!;
+
+const EXTRA_DEMO_BASES: BaseDemoExam[] = [
+  {
+    ...waecBase,
+    id: 'demo-neco',
+    kind: 'NECO',
+    category: 'NECO',
+    title: 'NECO Practice (Demo)',
+  },
+  {
+    ...waecBase,
+    id: 'demo-bece',
+    kind: 'BECE',
+    category: 'BECE',
+    title: 'BECE Practice (Demo)',
+    subject: 'English & General Studies',
+  },
+  {
+    ...gceBase,
+    id: 'demo-nabteb',
+    kind: 'NABTEB',
+    category: 'NABTEB',
+    title: 'NABTEB Practice (Demo)',
+    subject: 'General Subjects',
+  },
+];
+
+function cloneForYear(base: BaseDemoExam, year: number): DemoExam {
+  const suffix = String(year);
+  const category = base.category ?? CATEGORY_BY_KIND[base.kind] ?? 'GENERIC';
+  return {
+    ...base,
+    category,
+    year,
+    id: `${base.id}-${suffix}`,
+    title: `${base.title.replace(/ \(Demo\)$/, '')} ${suffix} (Demo)`,
+    questions: base.questions.map((question) => ({ ...question, id: `${question.id}-${suffix}` })),
+  };
+}
+
+export const DEMO_EXAMS: DemoExam[] = [...BASE_DEMO_EXAMS, ...EXTRA_DEMO_BASES].flatMap((base) => {
+  const category = base.category ?? CATEGORY_BY_KIND[base.kind] ?? 'GENERIC';
+  const years = YEARS_BY_CATEGORY[category] ?? [2024];
+  return years.map((year) => cloneForYear({ ...base, category }, year));
+});

@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Button } from '@/components/ui';
 import { canAccess, homeFor, roleFromAuth, ROLE_LABELS } from '@/auth/role';
+import { DEMO_EXAMS } from '@/data/demoExams';
+import { EXAM_CATEGORIES, groupByCategoryAndYear } from '@/lib/examCatalog';
 
 describe('Button', () => {
   it('renders its label', () => {
@@ -45,5 +47,23 @@ describe('role helpers', () => {
     expect(roleFromAuth({ user_metadata: { role: 'STUDENT' } })).toBe('STUDENT');
     expect(roleFromAuth({ app_metadata: { role: 'UNKNOWN' } })).toBeNull();
     expect(roleFromAuth(null)).toBeNull();
+  });
+});
+
+describe('exam catalog', () => {
+  it('includes BECE, NECO and NABTEB', () => {
+    const codes = EXAM_CATEGORIES.map((category) => category.code);
+    expect(codes).toContain('BECE');
+    expect(codes).toContain('NECO');
+    expect(codes).toContain('NABTEB');
+  });
+
+  it('groups demo papers by category and year', () => {
+    const groups = groupByCategoryAndYear(DEMO_EXAMS);
+    const bece = groups.find((group) => group.code === 'BECE');
+
+    expect(DEMO_EXAMS.every((exam) => Boolean(exam.category) && exam.year > 0)).toBe(true);
+    expect(bece?.years).toEqual([2024, 2023]);
+    expect(bece?.papersByYear[2024]).toHaveLength(1);
   });
 });

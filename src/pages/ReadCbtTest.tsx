@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -6,6 +6,8 @@ import {
   ArrowRight,
   BookOpen,
   Clock,
+  FlaskConical,
+  GraduationCap,
   KeyRound,
   LockKeyhole,
   PlayCircle,
@@ -19,13 +21,22 @@ import {
   readPracticeToken,
   savePracticeToken,
 } from '@/lib/practiceToken';
+import {
+  categoryAccent,
+  categoryIconName,
+  categoryLabel,
+  groupByCategoryAndYear,
+  SELECT_CLASS,
+  yearLabel,
+} from '@/lib/examCatalog';
 import { Alert, Badge, Button, Card, Field, Input, Spinner } from '@/components/ui';
 
 interface PracticeTest {
   id: string;
   title: string;
   subject: string | null;
-  purpose: string;
+  category: string;
+  year: number | null;
   class_level: string | null;
   duration: number;
   questions: number;
@@ -43,6 +54,8 @@ interface ActiveTest {
   attempt_id: string;
   title: string;
   subject: string | null;
+  category?: string;
+  year?: number | null;
   duration: number;
   started_at: string;
   answers: Record<string, string> | null;
@@ -72,6 +85,7 @@ export default function ReadCbtTest() {
   const [index, setIndex] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [result, setResult] = useState<TestResult | null>(null);
+  const [yearByCategory, setYearByCategory] = useState<Record<string, number>>({});
   const autoSubmitted = useRef(false);
 
   const access = useQuery({
@@ -124,6 +138,8 @@ export default function ReadCbtTest() {
       return (data ?? []) as PracticeTest[];
     },
   });
+
+  const testGroups = useMemo(() => groupByCategoryAndYear(tests.data ?? []), [tests.data]);
 
   const start = useMutation({
     mutationFn: async (examId: string) => {
@@ -186,6 +202,11 @@ export default function ReadCbtTest() {
     }
   }, [secondsLeft, active, result, submit.isPending]);
 
+  function selectedYear(code: string, years: number[]): number {
+    const saved = yearByCategory[code];
+    return saved && years.includes(saved) ? saved : (years[0] ?? 0);
+  }
+
   function submitToken(event: FormEvent) {
     event.preventDefault();
     setError(null);
@@ -242,7 +263,11 @@ export default function ReadCbtTest() {
               <Badge tone="blue">Paid practice test</Badge>
               <h1 className="text-lg font-black text-slate-900">{active.title}</h1>
             </div>
-            <p className="text-xs text-slate-400">{active.subject ?? '—'} · {answered}/{total} answered</p>
+            <p className="text-xs text-slate-400">
+              {active.category ? `${categoryLabel(active.category)} · ` : ''}
+              {active.year ? `${active.year} · ` : ''}
+              {active.subject ?? '—'} · {answered}/{total} answered
+            </p>
           </div>
           <span className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold ${secondsLeft < 60 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}`}>
             <Clock className="h-4 w-4" /> {clock(secondsLeft)}
@@ -416,7 +441,7 @@ export default function ReadCbtTest() {
             <Badge tone="green"><ShieldCheck className="mr-1 inline h-3 w-3" /> PIN verified</Badge>
           </div>
           <p className="mt-1 text-sm text-slate-500">
-            Choose a published practice paper. Your answers and scores are saved to this account.
+            Choose a category, pick the year you want, then start a published practice paper. Your answers and scores are saved to this account.
           </p>
         </div>
         <Button variant="secondary" size="sm" onClick={useDifferentToken}>
@@ -426,42 +451,82 @@ export default function ReadCbtTest() {
 
       {error && <Alert tone="error">{error}</Alert>}
 
-      {tests.data?.length === 0 ? (
+      {testGroups.length === 0 ? (
         <Alert tone="warning" title="No practice tests published yet">
           New past-question papers are being prepared. Please check back shortly.
         </Alert>
       ) : (
-        <div className="stagger grid gap-3 sm:grid-cols-2">
-          {(tests.data ?? []).map((test) => (
-            <Card key={test.id} className="card-lift flex h-full flex-col justify-between gap-4 border-slate-200/80 bg-white p-5">
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge tone="blue">{test.subject ?? 'CBT practice'}</Badge>
-                  {test.best_score !== null && (
-                    <Badge tone="green">Best {test.best_score}/{test.questions}</Badge>
-                  )}
+        <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {testGroups.map((group) => {
+            const year = selectedYear(group.code, group.years);
+            const papers = group.papersByYear[year] ?? [];
+            const accent = categoryAccent(group.code);
+            const iconName = categoryIconName(group.code);
+            const Icon = iconName === 'flask' ? FlaskConical : iconName === 'graduation' ? GraduationCap : BookOpen;
+
+            return (
+              <Card key={group.code} className={`card-lift group flex h-full flex-col gap-4 border-slate-200/80 bg-white p-5 ${accent.ring}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 ${accent.icon}`}>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div className="flex flex-wrap justify-end gap-1.5">
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${accent.pill}`}>{group.label}</span>
+                    <Badge tone="slate">{group.total} paper{group.total === 1 ? '' : 's'}</Badge>
+                  </div>
                 </div>
-                <p className="text-base font-black text-slate-900">{test.title}</p>
-                <p className="text-xs leading-relaxed text-slate-400">
-                  {test.questions} questions · {test.duration} minutes
-                  {test.class_level ? ` · ${test.class_level}` : ''}
-                </p>
-                {test.attempts ? (
-                  <p className="text-xs font-semibold text-plum">Attempted {test.attempts} time(s)</p>
-                ) : null}
-              </div>
-              <Button
-                className="w-full"
-                loading={start.isPending}
-                onClick={() => {
-                  setError(null);
-                  start.mutate(test.id);
-                }}
-              >
-                <PlayCircle className="h-4 w-4" /> {test.attempts ? 'Continue / retake' : 'Start test'}
-              </Button>
-            </Card>
-          ))}
+
+                <div>
+                  <label htmlFor={`practice-year-${group.code}`} className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                    Select year
+                  </label>
+                  <select
+                    id={`practice-year-${group.code}`}
+                    className={SELECT_CLASS}
+                    value={year}
+                    onChange={(event) =>
+                      setYearByCategory((prev) => ({ ...prev, [group.code]: Number(event.target.value) }))
+                    }
+                  >
+                    {group.years.map((option) => (
+                      <option key={option} value={option}>{yearLabel(option)}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-2">
+                  {papers.map((test) => (
+                    <div key={test.id} className="rounded-xl border border-slate-100 bg-slate-50/50 p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Badge tone="blue">{test.subject ?? 'CBT practice'}</Badge>
+                        {test.best_score !== null && (
+                          <Badge tone="green">Best {test.best_score}/{test.questions}</Badge>
+                        )}
+                      </div>
+                      <p className="mt-2 text-sm font-black text-slate-900">{test.title}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                        {test.questions} questions · {test.duration} minutes
+                        {test.class_level ? ` · ${test.class_level}` : ''}
+                      </p>
+                      {test.attempts ? (
+                        <p className="mt-1 text-xs font-semibold text-plum">Attempted {test.attempts} time(s)</p>
+                      ) : null}
+                      <Button
+                        className="mt-3 w-full"
+                        loading={start.isPending}
+                        onClick={() => {
+                          setError(null);
+                          start.mutate(test.id);
+                        }}
+                      >
+                        <PlayCircle className="h-4 w-4" /> {test.attempts ? 'Continue / retake' : 'Start test'}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            );
+          })}
         </div>
       )}
 
