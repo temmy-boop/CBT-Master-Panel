@@ -58,11 +58,21 @@ describe('exam catalog', () => {
     expect(codes).toContain('NABTEB');
   });
 
-  it('groups demo papers by category and year', () => {
-    const groups = groupByCategoryAndYear(DEMO_EXAMS);
+  it('keeps demo exams simple and adds the new categories', () => {
+    const kinds = DEMO_EXAMS.map((exam) => exam.kind);
+    expect(kinds).toContain('BECE');
+    expect(kinds).toContain('NECO');
+    expect(kinds).toContain('NABTEB');
+    expect(DEMO_EXAMS.every((exam) => !('year' in exam))).toBe(true);
+  });
+
+  it('groups paid papers by category and year', () => {
+    const groups = groupByCategoryAndYear([
+      { id: '1', category: 'BECE', year: 2024, title: 'BECE 2024' },
+      { id: '2', category: 'BECE', year: 2023, title: 'BECE 2023' },
+    ]);
     const bece = groups.find((group) => group.code === 'BECE');
 
-    expect(DEMO_EXAMS.every((exam) => Boolean(exam.category) && exam.year > 0)).toBe(true);
     expect(bece?.years).toEqual([2024, 2023]);
     expect(bece?.papersByYear[2024]).toHaveLength(1);
   });

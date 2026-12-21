@@ -2,24 +2,16 @@ export interface DemoQuestion { id: string; text: string; options: string[]; ans
 export interface DemoExam {
   id: string;
   kind: string;
-  category: string;
-  year: number;
   title: string;
   subject: string;
   duration: number;
   questions: DemoQuestion[];
 }
 
-type BaseDemoExam = Omit<DemoExam, 'category' | 'year'> & {
-  category?: string;
-  year?: number;
-};
-
-const BASE_DEMO_EXAMS: BaseDemoExam[] = [
+const BASE_DEMO_EXAMS: DemoExam[] = [
   {
     id: "demo-waec-neco",
     kind: "WAEC",
-    category: "WAEC",
     title: "WAEC/SSCE Practice (Demo)",
     subject: "English & General",
     duration: 40,
@@ -67,75 +59,30 @@ const BASE_DEMO_EXAMS: BaseDemoExam[] = [
   },
 ];
 
-const CATEGORY_BY_KIND: Record<string, string> = {
-  WAEC: 'WAEC',
-  'WAEC/NECO': 'WAEC',
-  NECO: 'NECO',
-  'JAMB UTME': 'JAMB',
-  BECE: 'BECE',
-  NABTEB: 'NABTEB',
-  GCE: 'GCE',
-  'Common Entrance': 'COMMON_ENTRANCE',
-  'Post-UTME': 'POST_UTME',
-  'Job / Aptitude': 'JOB',
-};
+const waecDemo = BASE_DEMO_EXAMS.find((exam) => exam.id === 'demo-waec-neco')!;
+const gceDemo = BASE_DEMO_EXAMS.find((exam) => exam.id === 'demo-gce')!;
 
-const YEARS_BY_CATEGORY: Record<string, number[]> = {
-  WAEC: [2024, 2023],
-  NECO: [2024, 2023],
-  JAMB: [2025, 2024],
-  BECE: [2024, 2023],
-  NABTEB: [2024, 2023],
-  GCE: [2024, 2023],
-  COMMON_ENTRANCE: [2024, 2023],
-  POST_UTME: [2025, 2024],
-  JOB: [2024, 2023],
-};
-
-const waecBase = BASE_DEMO_EXAMS.find((exam) => exam.id === 'demo-waec-neco')!;
-const gceBase = BASE_DEMO_EXAMS.find((exam) => exam.id === 'demo-gce')!;
-
-const EXTRA_DEMO_BASES: BaseDemoExam[] = [
+const EXTRA_DEMO_EXAMS: DemoExam[] = [
   {
-    ...waecBase,
+    ...waecDemo,
     id: 'demo-neco',
     kind: 'NECO',
-    category: 'NECO',
     title: 'NECO Practice (Demo)',
   },
   {
-    ...waecBase,
+    ...waecDemo,
     id: 'demo-bece',
     kind: 'BECE',
-    category: 'BECE',
     title: 'BECE Practice (Demo)',
     subject: 'English & General Studies',
   },
   {
-    ...gceBase,
+    ...gceDemo,
     id: 'demo-nabteb',
     kind: 'NABTEB',
-    category: 'NABTEB',
     title: 'NABTEB Practice (Demo)',
     subject: 'General Subjects',
   },
 ];
 
-function cloneForYear(base: BaseDemoExam, year: number): DemoExam {
-  const suffix = String(year);
-  const category = base.category ?? CATEGORY_BY_KIND[base.kind] ?? 'GENERIC';
-  return {
-    ...base,
-    category,
-    year,
-    id: `${base.id}-${suffix}`,
-    title: `${base.title.replace(/ \(Demo\)$/, '')} ${suffix} (Demo)`,
-    questions: base.questions.map((question) => ({ ...question, id: `${question.id}-${suffix}` })),
-  };
-}
-
-export const DEMO_EXAMS: DemoExam[] = [...BASE_DEMO_EXAMS, ...EXTRA_DEMO_BASES].flatMap((base) => {
-  const category = base.category ?? CATEGORY_BY_KIND[base.kind] ?? 'GENERIC';
-  const years = YEARS_BY_CATEGORY[category] ?? [2024];
-  return years.map((year) => cloneForYear({ ...base, category }, year));
-});
+export const DEMO_EXAMS: DemoExam[] = [...BASE_DEMO_EXAMS, ...EXTRA_DEMO_EXAMS];

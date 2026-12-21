@@ -4,13 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, Clock, FlaskConical, GraduationCap, LockKeyhole, PlayCircle, Send, Sparkles } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { readPracticeToken } from '@/lib/practiceToken';
-import {
-  categoryAccent,
-  categoryIconName,
-  groupByCategoryAndYear,
-  SELECT_CLASS,
-  yearLabel,
-} from '@/lib/examCatalog';
+import { categoryAccent, categoryIconName } from '@/lib/examCatalog';
 import { Alert, Badge, Button, Card, Spinner } from '@/components/ui';
 import { DEMO_EXAMS, type DemoExam } from '@/data/demoExams';
 
@@ -20,6 +14,18 @@ interface ActiveExam { attempt_id: string; status: string; started_at: string; d
 interface DemoRun { exam: DemoExam; startedAt: string; }
 interface RunQuestion { id: string; text: string; options: string[]; }
 interface RunState { title: string; subject: string | null; duration: number; questions: RunQuestion[]; }
+
+const DEMO_CATEGORY_BY_KIND: Record<string, string> = {
+  WAEC: 'WAEC',
+  NECO: 'NECO',
+  'JAMB UTME': 'JAMB',
+  BECE: 'BECE',
+  NABTEB: 'NABTEB',
+  GCE: 'GCE',
+  'Common Entrance': 'COMMON_ENTRANCE',
+  'Post-UTME': 'POST_UTME',
+  'Job / Aptitude': 'JOB',
+};
 
 function clock(seconds: number): string {
   const m = Math.floor(Math.max(0, seconds) / 60);
@@ -41,9 +47,6 @@ export default function Exam() {
   const [error, setError] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [index, setIndex] = useState(0);
-  const [demoYearByCategory, setDemoYearByCategory] = useState<Record<string, number>>({});
-
-  const demoGroups = useMemo(() => groupByCategoryAndYear(DEMO_EXAMS), []);
 
   const exams = useQuery({
     queryKey: ['my-exams'],
@@ -149,11 +152,6 @@ export default function Exam() {
   }, [secondsLeft, demoRun]);
 
   const answered = useMemo(() => Object.keys(answers).length, [answers]);
-
-  function selectedDemoYear(code: string, years: number[]): number {
-    const saved = demoYearByCategory[code];
-    return saved && years.includes(saved) ? saved : (years[0] ?? 0);
-  }
 
   if (exams.isLoading && !demoMode) {
     return (
@@ -274,7 +272,7 @@ export default function Exam() {
           <h1 className="text-2xl font-black tracking-tight text-plum">CBT Practice</h1>
           {demoMode && <Badge tone="amber">Demo mode</Badge>}
         </div>
-        <p className="mt-1 text-sm text-slate-500">Choose a category and year to practise. Real past questions require a PIN/token.</p>
+        <p className="mt-1 text-sm text-slate-500">Practise with demo questions now. Real past questions require a PIN/token.</p>
       </div>
 
       {error && <Alert tone="error">{error}</Alert>}
@@ -285,7 +283,7 @@ export default function Exam() {
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-plum/10 text-plum"><Sparkles className="h-5 w-5" /></span>
             <div>
               <p className="text-sm font-bold text-slate-900">Demo CBT practice</p>
-              <p className="mt-1 text-sm leading-relaxed text-slate-500">Try a realistic CBT exam experience for free. Pick a category, choose the year you want, then take a timed demo. Your score is shown at the end and is not saved.</p>
+              <p className="mt-1 text-sm leading-relaxed text-slate-500">Try a realistic CBT exam experience for free. Each demo has a timer and shows your score at the end. Your score is not saved.</p>
             </div>
           </div>
           <Badge tone="green">Free demo</Badge>
@@ -293,63 +291,31 @@ export default function Exam() {
       </Card>
 
       <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {demoGroups.map((group) => {
-          const year = selectedDemoYear(group.code, group.years);
-          const papers = group.papersByYear[year] ?? [];
-          const accent = categoryAccent(group.code);
-          const iconName = categoryIconName(group.code);
+        {DEMO_EXAMS.map((exam) => {
+          const category = DEMO_CATEGORY_BY_KIND[exam.kind] ?? 'GENERIC';
+          const accent = categoryAccent(category);
+          const iconName = categoryIconName(category);
           const Icon = iconName === 'flask' ? FlaskConical : iconName === 'graduation' ? GraduationCap : BookOpen;
-
           return (
-            <Card key={group.code} className={`card-lift group flex h-full flex-col justify-between gap-3 border-slate-200/80 bg-white p-4 ${accent.ring}`}>
-              <div className="min-w-0 space-y-3">
+            <Card key={exam.id} className={`card-lift group flex h-full flex-col justify-between gap-3 border-slate-200/80 bg-white p-4 ${accent.ring}`}>
+              <div className="min-w-0">
                 <div className="flex items-start justify-between gap-2">
                   <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 ${accent.icon}`}>
                     <Icon className="h-4 w-4" />
                   </span>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${accent.pill}`}>{group.label}</span>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${accent.pill}`}>{exam.kind}</span>
                 </div>
-
-                <div>
-                  <label htmlFor={`demo-year-${group.code}`} className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-400">
-                    Select year
-                  </label>
-                  <select
-                    id={`demo-year-${group.code}`}
-                    className={SELECT_CLASS}
-                    value={year}
-                    onChange={(event) =>
-                      setDemoYearByCategory((prev) => ({ ...prev, [group.code]: Number(event.target.value) }))
-                    }
-                  >
-                    {group.years.map((option) => (
-                      <option key={option} value={option}>{yearLabel(option)}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-2">
-                  {papers.map((exam) => (
-                    <div key={exam.id} className="rounded-lg border border-slate-100 p-2.5">
-                      <p className="text-sm font-bold leading-snug text-slate-900">{exam.title}</p>
-                      <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-                        {exam.subject} · {exam.questions.length} qs · {exam.duration} min
-                      </p>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        className="mt-2 w-full transition-all duration-200 group-hover:border-plum/30 group-hover:bg-plum group-hover:text-white"
-                        onClick={() => startDemo(exam)}
-                      >
-                        <PlayCircle className="h-4 w-4" /> Start demo
-                      </Button>
-                    </div>
-                  ))}
-                </div>
+                <p className="mt-3 text-sm font-bold leading-snug text-slate-900">{exam.title}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{exam.subject} · {exam.questions.length} qs · {exam.duration} min</p>
               </div>
-              <p className="text-[11px] text-slate-400">
-                {group.total} demo paper{group.total === 1 ? '' : 's'} available
-              </p>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-full transition-all duration-200 group-hover:border-plum/30 group-hover:bg-plum group-hover:text-white"
+                onClick={() => startDemo(exam)}
+              >
+                <PlayCircle className="h-4 w-4" /> Start demo
+              </Button>
             </Card>
           );
         })}
