@@ -496,7 +496,7 @@ export default function ReadCbtTest() {
 
                 <div className="space-y-2">
                   {papers.map((test) => (
-                    <div key={test.id} className="rounded-xl border border-slate-100 bg-slate-50/50 p-3">
+                    <div key={test.id} className="rounded-xl border border-slate-200 bg-slate-100 p-3 dark:border-slate-700 dark:bg-slate-800">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <Badge tone="blue">{test.subject ?? 'CBT practice'}</Badge>
                         {test.best_score !== null && (
