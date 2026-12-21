@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -77,6 +77,7 @@ const NAV_GROUPS: { title?: string; items: NavItem[] }[] = [
     title: 'Account',
     items: [
       { to: '/admin/subscription', label: 'Subscription', icon: CreditCard, roles: STAFF_ROLES },
+      { to: '/admin/migration', label: 'Migration status', icon: History, roles: ADMIN_ROLES },
       { to: '/admin/notifications', label: 'Notifications', icon: MessageSquare, roles: STAFF_ROLES },
       { to: '/admin/audit', label: 'Audit log', icon: History, roles: ADMIN_ROLES },
     ],
@@ -321,3 +322,4 @@ export function AppShell() {
     </div>
   );
 }
+

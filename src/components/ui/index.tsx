@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import type {
   ButtonHTMLAttributes,
   InputHTMLAttributes,
@@ -8,7 +8,7 @@ import type {
 import { ChevronDown, Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
-/* ── Spinner ───────────────────────────────────────────────────── */
+/* â”€â”€ Spinner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 export function Spinner({ className }: { className?: string }) {
   return (
@@ -23,7 +23,7 @@ export function Spinner({ className }: { className?: string }) {
   );
 }
 
-export function FullPageLoader({ label = 'Loading…' }: { label?: string }) {
+export function FullPageLoader({ label = 'Loadingâ€¦' }: { label?: string }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50">
       <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-plum" />
@@ -32,7 +32,7 @@ export function FullPageLoader({ label = 'Loading…' }: { label?: string }) {
   );
 }
 
-/* ── Button ────────────────────────────────────────────────────── */
+/* â”€â”€ Button â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type ButtonSize = 'sm' | 'md' | 'lg';
@@ -83,7 +83,7 @@ export function Button({
   );
 }
 
-/* ── Input / Field ─────────────────────────────────────────────── */
+/* â”€â”€ Input / Field â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
@@ -150,7 +150,7 @@ export function Field({
   );
 }
 
-/* ── Card / Alert / Badge ──────────────────────────────────────── */
+/* â”€â”€ Card / Alert / Badge â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
@@ -227,13 +227,14 @@ export function Badge({  children,
   tone = 'slate',
 }: {
   children: ReactNode;
-  tone?: 'slate' | 'green' | 'amber' | 'blue';
+  tone?: 'slate' | 'green' | 'amber' | 'blue' | 'red';
 }) {
   const tones = {
     slate: 'bg-slate-100 text-slate-600',
     green: 'bg-emerald-100 text-emerald-700',
     amber: 'bg-amber-100 text-amber-800',
-    blue: 'bg-blue-100 text-blue-700',
+    blue: 'bg-sky-100 text-sky-700',
+    red: 'bg-rose-100 text-rose-700',
   } as const;
 
   return (
@@ -242,3 +243,6 @@ export function Badge({  children,
     </span>
   );
 }
+
+
+

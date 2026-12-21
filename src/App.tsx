@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+﻿import { useEffect } from 'react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { SuperShell } from '@/components/layout/SuperShell';
@@ -29,6 +29,7 @@ import CbtBuilder from '@/pages/admin/CbtBuilder';
 import Recruitment from '@/pages/admin/Recruitment';
 import Exam from '@/pages/Exam';
 import Subscription from '@/pages/admin/Subscription';
+import MigrationStatus from '@/pages/admin/MigrationStatus';
 import Apply from '@/pages/apply/Apply';
 import Slip from '@/pages/apply/Slip';
 import AdmissionLetter from '@/pages/AdmissionLetter';
@@ -235,6 +236,14 @@ export default function App() {
           }
         />
         <Route
+          path="/admin/migration"
+          element={
+            <RequireRole roles={ADMIN_ROLES}>
+              <MigrationStatus />
+            </RequireRole>
+          }
+        />
+        <Route
           path="/admin/audit"
           element={
             <RequireRole roles={ADMIN_ROLES}>
@@ -265,3 +274,4 @@ export default function App() {
     </>
   );
 }
+
