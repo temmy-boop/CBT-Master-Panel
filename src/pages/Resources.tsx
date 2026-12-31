@@ -42,7 +42,7 @@ const GUIDES = [
 ];
 
 const DOWNLOADS = [
-  { name: 'Study planner (weekly)', note: 'Simple weekly plan: subjects, topics, timed practice, review.', href: '/brand/cbt-logo.png' },
+  { name: 'Study planner (weekly)', note: 'Printable weekly plan: subjects, topics, timed practice, review.', href: '/resources/study-planner.html' },
 ];
 
 export default function Resources() {

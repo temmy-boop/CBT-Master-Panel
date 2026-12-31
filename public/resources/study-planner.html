@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CBT Study Planner</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:24px;color:#0f172a;line-height:1.4}
+    h1{margin:0;color:#0A1F5C;font-size:28px} .sub{color:#475569;margin:6px 0 18px}
+    .meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+    .box{border:1px solid #cbd5e1;border-radius:10px;padding:10px;min-height:44px}
+    .label{font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em}
+    table{width:100%;border-collapse:collapse;margin-top:8px} th,td{border:1px solid #cbd5e1;padding:8px;vertical-align:top;font-size:13px}
+    th{background:#f8fafc;color:#0A1F5C;text-align:left} .small{font-size:12px;color:#475569;margin-top:14px}
+    @media print{body{margin:10mm}.no-print{display:none}}
+    .btn{display:inline-block;margin:10px 0 0;padding:8px 12px;background:#0A1F5C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;font-size:13px}
+  </style>
+</head>
+<body>
+  <h1>CBT Study Planner</h1>
+  <p class="sub">Plan your weekly revision and timed practice. Print this page and fill it in.</p>
+  <a class="btn no-print" href="javascript:window.print()">Print / Save as PDF</a>
+  <div class="meta">
+    <div class="box"><div class="label">Name</div></div>
+    <div class="box"><div class="label">Exam target (WAEC/JAMB/NECO etc.)</div></div>
+    <div class="box"><div class="label">Week of</div></div>
+  </div>
+  <table>
+    <thead><tr><th style="width:12%">Day</th><th style="width:20%">Subject / Topic</th><th style="width:18%">Study goal</th><th style="width:18%">Timed CBT practice</th><th style="width:12%">Score</th><th>Review notes (what to fix)</th></tr></thead>
+    <tbody>
+      <tr><td>Monday</td><td></td><td></td><td>☐ Demo / ☐ Real PIN</td><td>__/__</td><td></td></tr>
+      <tr><td>Tuesday</td><td></td><td></td><td>☐ Demo / ☐ Real PIN</td><td>__/__</td><td></td></tr>
+      <tr><td>Wednesday</td><td></td><td></td><td>☐ Demo / ☐ Real PIN</td><td>__/__</td><td></td></tr>
+      <tr><td>Thursday</td><td></td><td></td><td>☐ Demo / ☐ Real PIN</td><td>__/__</td><td></td></tr>
+      <tr><td>Friday</td><td></td><td></td><td>☐ Demo / ☐ Real PIN</td><td>__/__</td><td></td></tr>
+      <tr><td>Saturday</td><td></td><td></td><td>☐ Demo / ☐ Real PIN</td><td>__/__</td><td></td></tr>
+      <tr><td>Sunday</td><td></td><td></td><td>☐ Demo / ☐ Real PIN</td><td>__/__</td><td></td></tr>
+    </tbody>
+  </table>
+  <p class="small"><strong>Tip:</strong> After each test, review wrong answers, write the topic you missed, and retry that category within 48 hours. Track percentage, not just score.</p>
+</body>
+</html>
