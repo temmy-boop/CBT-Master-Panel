@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -31,6 +31,7 @@ import { useProfile } from '@/auth/useProfile';
 import { ADMIN_ROLES, CANDIDATE_ROLES, EXAM_MANAGER_ROLES, ROLE_LABELS, STAFF_ROLES } from '@/auth/role';
 import { useSettings } from '@/hooks/usePortal';
 import { Badge, Spinner } from '@/components/ui';
+import { MobileBottomNav, type MobileTab } from '@/components/layout/MobileBottomNav';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { cn } from '@/lib/cn';
 import type { UserRole } from '@/types/database';
@@ -124,6 +125,46 @@ export function AppShell() {
     },
   });
   const isJobCandidate = (jobApps.data?.length ?? 0) > 0;
+
+  useEffect(() => {
+    setSidebarOpen(false);
+    setMenuOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!sidebarOpen && !menuOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setSidebarOpen(false);
+        setMenuOpen(false);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sidebarOpen, menuOpen]);
+
+  const mobileTabs: MobileTab[] = role === 'SUPER_ADMIN'
+    ? [
+        { to: '/super', label: 'Control Centre', icon: ShieldCheck, end: true },
+        { to: '/admin/question-bank', label: 'Question bank', icon: Database },
+        { to: '/admin/cbt', label: 'CBT builder', icon: ClipboardCheck },
+        { to: '/admin/audit', label: 'Audit log', icon: History },
+      ]
+    : role && STAFF_ROLES.includes(role)
+    ? [
+        { to: '/admin', label: 'Dashboard', icon: ShieldCheck, end: true },
+        { to: '/admin/applications', label: 'Applications', icon: ClipboardList },
+        { to: '/admin/exams', label: 'Examinations', icon: ClipboardCheck },
+        EXAM_MANAGER_ROLES.includes(role)
+          ? { to: '/admin/question-bank', label: 'Question bank', icon: Database }
+          : { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
+      ]
+    : [
+        { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
+        { to: '/learning', label: 'Learning', icon: GraduationCap, end: true },
+        { to: '/exam?demo=1', label: 'Practice CBT', icon: ClipboardCheck },
+        { to: '/read-cbt-test', label: 'Read CBT', icon: BookOpen },
+      ];
 
   const schoolName = settings.data?.school_name ?? 'CBT Master Panel';
   const displayName = profile.data?.full_name || session?.user.email || 'Account';
@@ -324,10 +365,12 @@ export function AppShell() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8">
           <Outlet />
         </main>
       </div>
+
+      <MobileBottomNav tabs={mobileTabs} onMore={() => setSidebarOpen(true)} />
     </div>
   );
 }

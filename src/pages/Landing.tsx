@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
@@ -9,10 +10,12 @@ import {
   GraduationCap,
   KeyRound,
   LockKeyhole,
+  Menu,
   PlayCircle,
   ShieldCheck,
   Sparkles,
   Trophy,
+  X,
 } from 'lucide-react';
 import { Badge, Card } from '@/components/ui';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
@@ -191,6 +194,7 @@ export default function Landing() {
   const settings = useSettings();
   const { portal, session } = useCurrentSession();
   const [params] = useSearchParams();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const slug = params.get('school');
   const context = useSchoolContext(slug);
 
@@ -204,7 +208,7 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-none items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 xl:px-14">
           <Link to="/" className="flex min-w-0 items-center gap-3">
             <img src={logoUrl} alt="" className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10" />
             <div className="min-w-0">
@@ -226,6 +230,15 @@ export default function Landing() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
             <ThemeToggle className="h-9 w-9" />
             <Link
               to="/login"
@@ -242,6 +255,44 @@ export default function Landing() {
             </Link>
           </div>
         </div>
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile site navigation"
+            data-testid="mobile-site-nav"
+            className="border-t border-slate-100 bg-white px-4 py-3 sm:px-6 lg:px-10 xl:px-14 lg:hidden"
+          >
+            <div className="flex flex-col gap-1">
+              {[
+                { to: '/exams', label: 'Exams' },
+                { href: '#how-it-works', label: 'How it works' },
+                { to: '/resources', label: 'Resources' },
+                { to: '/plans', label: 'Plans' },
+                { href: '#faq', label: 'FAQ' },
+                { to: '/login', label: 'Staff sign in' },
+              ].map((link) =>
+                'href' in link ? (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-plum"
+                  >
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link
+                    key={link.label}
+                    to={link.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-plum"
+                  >
+                    {link.label}
+                  </Link>
+                ),
+              )}
+            </div>
+          </nav>
+        )}
       </header>
 
       <main>
@@ -249,7 +300,7 @@ export default function Landing() {
         <section className="relative overflow-hidden bg-plum text-white">
           <div className="pointer-events-none absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_20%,#0A6BFF_0,transparent_45%),radial-gradient(circle_at_85%_10%,#FF8A00_0,transparent_38%)]" />
           <div className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full border border-white/10" />
-          <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:py-24">
+          <div className="relative mx-auto max-w-none px-4 py-14 sm:px-6 lg:px-10 xl:px-14 sm:py-20 lg:py-24">
             <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold">
@@ -333,7 +384,7 @@ export default function Landing() {
         </section>
 
         {/* Categories */}
-        <section id="categories" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+        <section id="categories" className="mx-auto max-w-none px-4 py-14 sm:px-6 lg:px-10 xl:px-14 sm:py-20">
           <div className="max-w-2xl">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-electric">Exam coverage</p>
             <h2 className="mt-2 text-2xl font-black tracking-tight text-plum sm:text-3xl">
@@ -366,7 +417,7 @@ export default function Landing() {
 
         {/* How it works */}
         <section id="how-it-works" className="border-y border-slate-200 bg-white">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+          <div className="mx-auto max-w-none px-4 py-14 sm:px-6 lg:px-10 xl:px-14 sm:py-20">
             <div className="max-w-2xl">
               <p className="text-xs font-black uppercase tracking-[0.16em] text-electric">How it works</p>
               <h2 className="mt-2 text-2xl font-black tracking-tight text-plum sm:text-3xl">
@@ -392,7 +443,7 @@ export default function Landing() {
         </section>
 
         {/* Two paths */}
-        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+        <section className="mx-auto max-w-none px-4 py-14 sm:px-6 lg:px-10 xl:px-14 sm:py-20">
           <div className="grid gap-5 lg:grid-cols-2">
             <Card className="flex flex-col justify-between space-y-5 border-plum/15 bg-plum/[0.03] p-6">
               <div className="space-y-3">
@@ -444,7 +495,7 @@ export default function Landing() {
 
         {/* Admissions */}
         <section id="admissions" className="border-y border-slate-200 bg-white">
-          <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-2">
+          <div className="mx-auto grid max-w-none items-center gap-8 px-4 py-14 sm:px-6 lg:px-10 xl:px-14 sm:py-20 lg:grid-cols-2">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.16em] text-electric">Admissions</p>
               <h2 className="mt-2 text-2xl font-black tracking-tight text-plum sm:text-3xl">
@@ -480,7 +531,7 @@ export default function Landing() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
+        <section id="faq" className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-10 xl:px-14 sm:py-20">
           <div className="text-center">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-electric">Questions</p>
             <h2 className="mt-2 text-2xl font-black tracking-tight text-plum sm:text-3xl">
@@ -505,7 +556,7 @@ export default function Landing() {
 
         {/* Final CTA */}
         <section className="bg-plum text-white">
-          <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 px-4 py-12 text-center sm:px-6 sm:py-16">
+          <div className="mx-auto flex max-w-none flex-col items-center gap-5 px-4 py-12 text-center sm:px-6 lg:px-10 xl:px-14 sm:py-16">
             <h2 className="text-2xl font-black tracking-tight sm:text-3xl">
               Ready to test yourself?
             </h2>
@@ -532,7 +583,7 @@ export default function Landing() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="mx-auto max-w-none px-4 py-10 sm:px-6 lg:px-10 xl:px-14">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-3">
               <img src={logoUrl} alt="" className="h-9 w-9 shrink-0 object-contain" />

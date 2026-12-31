@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Building2,
@@ -19,6 +19,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/auth/context';
 import { useProfile } from '@/auth/useProfile';
 import { Badge } from '@/components/ui';
+import { MobileBottomNav, type MobileTab } from '@/components/layout/MobileBottomNav';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { cn } from '@/lib/cn';
 
@@ -64,6 +65,26 @@ export function SuperShell() {
   });
   const { session } = useAuth();
   const profile = useProfile();
+
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setSidebarOpen(false);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sidebarOpen]);
+
+  const mobileTabs: MobileTab[] = [
+    { to: '/super', label: 'Control Centre', icon: LayoutDashboard, end: true },
+    { to: '/super/schools', label: 'Schools', icon: Building2 },
+    { to: '/admin/question-bank', label: 'Question bank', icon: Database, end: true },
+    { to: '/admin/cbt', label: 'CBT builder', icon: ClipboardCheck, end: true },
+  ];
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -184,10 +205,10 @@ export function SuperShell() {
             </Link>
           </div>
 
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <Badge tone="blue">Super Admin</Badge>
-            <ThemeToggle />
-            <div className="text-right">
+            <ThemeToggle className="h-8 w-8 sm:h-9 sm:w-9" />
+            <div className="hidden text-right sm:block">
               <p className="max-w-[180px] truncate text-sm font-semibold text-slate-800">
                 {profile.data?.full_name ?? session?.user.email}
               </p>
@@ -197,10 +218,12 @@ export function SuperShell() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8">
           <Outlet />
         </main>
       </div>
+
+      <MobileBottomNav tabs={mobileTabs} onMore={() => setSidebarOpen(true)} />
     </div>
   );
 }

@@ -49,7 +49,7 @@ export default function Resources() {
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-none items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-10 xl:px-14">
           <Link to="/" className="flex items-center gap-3">
             <img src="/brand/crest.png" alt="" className="h-9 w-9 object-contain" />
             <div>
@@ -66,7 +66,7 @@ export default function Resources() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-10 px-4 py-10 sm:px-6 sm:py-14">
+      <main className="mx-auto max-w-none space-y-10 px-4 py-10 sm:px-6 lg:px-10 xl:px-14 sm:py-14">
         <div className="max-w-2xl">
           <p className="text-xs font-black uppercase tracking-[0.16em] text-electric">Resource library</p>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-plum sm:text-4xl">Study smarter for every exam</h1>
