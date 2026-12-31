@@ -41,6 +41,7 @@ export default function Exam() {
 
   const [active, setActive] = useState<ActiveExam | null>(null);
   const [demoRun, setDemoRun] = useState<DemoRun | null>(null);
+  const [demoReview, setDemoReview] = useState<{ exam: DemoExam; answers: Record<string, string> } | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const answersRef = useRef<Record<string, string>>({});
   const [result, setResult] = useState<{ score: number; total: number; demo?: boolean; title?: string } | null>(null);
@@ -112,6 +113,7 @@ export default function Exam() {
     setError(null);
     setActive(null);
     setResult(null);
+    setDemoReview(null);
     setAnswers({});
     answersRef.current = {};
     setIndex(0);
@@ -120,12 +122,13 @@ export default function Exam() {
   }
 
   function submitDemo(run: DemoRun) {
-    const currentAnswers = answersRef.current;
+    const currentAnswers = { ...answersRef.current };
     let score = 0;
     for (const q of run.exam.questions) {
       if (currentAnswers[q.id] === String(q.answer)) score += 1;
     }
     setResult({ score, total: run.exam.questions.length, demo: true, title: run.exam.title });
+    setDemoReview({ exam: run.exam, answers: currentAnswers });
     setDemoRun(null);
   }
 
@@ -163,7 +166,7 @@ export default function Exam() {
 
   if (result) {
     return (
-      <div className="mx-auto max-w-lg space-y-4">
+      <div className="mx-auto max-w-3xl space-y-4">
         <Card className="space-y-3 text-center">
           {result.demo && <Badge tone="blue">Demo practice</Badge>}
           <h1 className="text-xl font-black text-slate-900">{result.demo ? 'Practice completed' : 'Examination submitted'}</h1>
@@ -176,7 +179,7 @@ export default function Exam() {
             {result.demo ? 'This was a demo practice score. It is not saved to your record.' : 'Your answers have been recorded.'}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-            <Button onClick={() => { setResult(null); queryClient.invalidateQueries({ queryKey: ['my-exams'] }); }}>
+            <Button onClick={() => { setResult(null); setDemoReview(null); queryClient.invalidateQueries({ queryKey: ['my-exams'] }); }}>
               {result.demo ? 'Practice another demo' : 'Back to examinations'}
             </Button>
             {result.demo && (
@@ -190,6 +193,61 @@ export default function Exam() {
             )}
           </div>
         </Card>
+
+        {demoReview && (
+          <Card className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-bold text-slate-900">Review answers</p>
+                <p className="mt-1 text-xs text-slate-500">See the correct option for each question. This review is only for free demo practice.</p>
+              </div>
+              <Badge tone="slate">{demoReview.exam.questions.length} questions</Badge>
+            </div>
+            <div className="space-y-3">
+              {demoReview.exam.questions.map((question, questionIndex) => {
+                const chosen = demoReview.answers[question.id];
+                const correct = String(question.answer);
+                const isCorrect = chosen === correct;
+                return (
+                  <div key={question.id} className="rounded-xl border border-slate-200 p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <p className="text-sm font-bold text-slate-900">
+                        <span className="mr-2 text-slate-400">{questionIndex + 1}.</span>
+                        {question.text}
+                      </p>
+                      <Badge tone={isCorrect ? 'green' : chosen ? 'red' : 'amber'}>
+                        {isCorrect ? 'Correct' : chosen ? 'Wrong' : 'Not answered'}
+                      </Badge>
+                    </div>
+                    <div className="mt-3 space-y-2">
+                      {question.options.map((option, optionIndex) => {
+                        const value = String(optionIndex);
+                        const isAnswer = value === correct;
+                        const isChosen = value === chosen;
+                        return (
+                          <div
+                            key={optionIndex}
+                            className={`rounded-lg border px-3 py-2 text-sm ${
+                              isAnswer
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                                : isChosen
+                                  ? 'border-rose-200 bg-rose-50 text-rose-800'
+                                  : 'border-slate-100 bg-slate-50 text-slate-600'
+                            }`}
+                          >
+                            <span className="font-semibold">{String.fromCharCode(65 + optionIndex)}.</span> {option}
+                            {isAnswer && <span className="ml-2 text-xs font-bold">(Correct answer)</span>}
+                            {!isAnswer && isChosen && <span className="ml-2 text-xs font-bold">(Your answer)</span>}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+        )}
       </div>
     );
   }
