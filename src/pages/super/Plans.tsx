@@ -66,7 +66,7 @@ export default function Plans() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <div>
         <h1 className="text-2xl font-black tracking-tight text-plum">Plans</h1>
         <p className="mt-1 text-sm text-slate-500">
@@ -76,7 +76,7 @@ export default function Plans() {
 
       {message && <Flash message={message} onDone={() => setMessage(null)} />}
 
-      <Card className="space-y-4">
+      <Card className="max-w-4xl space-y-4">
         <h2 className="text-sm font-bold text-slate-900">Add a plan</h2>
         <div className="grid gap-4 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-end">
           <Field label="Name" htmlFor="plan-name">
@@ -94,35 +94,27 @@ export default function Plans() {
         </div>
       </Card>
 
-      <Card className="overflow-hidden p-0">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
-            <tr>
-              <th className="px-4 py-3 font-bold">Plan</th>
-              <th className="px-4 py-3 font-bold">Price</th>
-              <th className="px-4 py-3 font-bold">Duration</th>
-              <th className="px-4 py-3 font-bold">Status</th>
-              <th className="px-4 py-3 font-bold" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {(plans.data ?? []).map((plan) => (
-              <PlanRow
-                key={plan.id}
-                plan={plan}
-                saving={save.isPending}
-                onSave={(patch) => save.mutate({ id: plan.id, ...patch })}
-                onToggle={() => save.mutate({ id: plan.id, is_active: !plan.is_active })}
-              />
-            ))}
-          </tbody>
-        </table>
-      </Card>
+      <div>
+        <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">
+          Configured plans ({plans.data?.length ?? 0})
+        </p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="plan-card-grid">
+          {(plans.data ?? []).map((plan) => (
+            <PlanCard
+              key={plan.id}
+              plan={plan}
+              saving={save.isPending}
+              onSave={(patch) => save.mutate({ id: plan.id, ...patch })}
+              onToggle={() => save.mutate({ id: plan.id, is_active: !plan.is_active })}
+            />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
 
-function PlanRow({
+function PlanCard({
   plan,
   saving,
   onSave,
@@ -138,62 +130,60 @@ function PlanRow({
   const [days, setDays] = useState(String(plan.duration_days));
 
   return (
-    <tr>
-      <td className="px-4 py-2">
-        <input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          className="h-9 w-full rounded-md border border-slate-200 px-2 text-sm"
-        />
-      </td>
-      <td className="px-4 py-2">
-        <input
-          type="number"
-          min={0}
-          value={price}
-          onChange={(event) => setPrice(event.target.value)}
-          className="h-9 w-28 rounded-md border border-slate-200 px-2 text-sm tabular-nums"
-        />
-      </td>
-      <td className="px-4 py-2">
-        <input
-          type="number"
-          min={1}
-          value={days}
-          onChange={(event) => setDays(event.target.value)}
-          className="h-9 w-24 rounded-md border border-slate-200 px-2 text-sm tabular-nums"
-        />
-      </td>
-      <td className="px-4 py-2">
+    <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Badge tone={plan.is_active ? 'green' : 'slate'}>
           {plan.is_active ? 'ACTIVE' : 'HIDDEN'}
         </Badge>
-      </td>
-      <td className="px-4 py-2">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() =>
-              onSave({
-                name: name.trim(),
-                price: Number(price) || 0,
-                duration_days: Number(days) || 365,
-              })
-            }
-            className="inline-flex items-center gap-1 text-xs font-bold text-plum hover:underline"
-          >
-            <Save className="h-3.5 w-3.5" /> Save
-          </button>
-          <button
-            type="button"
-            className="text-xs font-bold text-slate-500 hover:underline"
-            onClick={onToggle}
-          >
-            {plan.is_active ? 'Hide' : 'Show'}
-          </button>
-        </div>
-      </td>
-    </tr>
+        <span className="text-[11px] font-semibold text-slate-400">School subscription</span>
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        <Field label="Plan name" htmlFor={`plan-name-${plan.id}`}>
+          <Input id={`plan-name-${plan.id}`} value={name} onChange={(event) => setName(event.target.value)} />
+        </Field>
+        <Field label="Price (₦)" htmlFor={`plan-price-${plan.id}`}>
+          <Input
+            id={`plan-price-${plan.id}`}
+            type="number"
+            min={0}
+            value={price}
+            onChange={(event) => setPrice(event.target.value)}
+          />
+        </Field>
+        <Field label="Days" htmlFor={`plan-days-${plan.id}`}>
+          <Input
+            id={`plan-days-${plan.id}`}
+            type="number"
+            min={1}
+            value={days}
+            onChange={(event) => setDays(event.target.value)}
+          />
+        </Field>
+      </div>
+      <div className="mt-4 flex items-center gap-3 border-t border-slate-100 pt-3">
+        <button
+          type="button"
+          disabled={saving}
+          onClick={() =>
+            onSave({
+              name: name.trim(),
+              price: Number(price) || 0,
+              duration_days: Number(days) || 365,
+            })
+          }
+          className="inline-flex items-center gap-1 text-xs font-bold text-plum hover:underline disabled:opacity-60"
+        >
+          <Save className="h-3.5 w-3.5" /> Save
+        </button>
+        <button
+          type="button"
+          disabled={saving}
+          className="text-xs font-bold text-slate-500 hover:underline disabled:opacity-60"
+          onClick={onToggle}
+        >
+          {plan.is_active ? 'Hide' : 'Show'}
+        </button>
+      </div>
+    </article>
   );
 }

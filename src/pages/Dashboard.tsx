@@ -518,32 +518,28 @@ export default function Dashboard() {
             </Badge>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
-                <tr>
-                  <th className="px-3 py-2 text-left font-bold">Subject</th>
-                  <th className="px-3 py-2 text-right font-bold">Score</th>
-                  <th className="px-3 py-2 text-right font-bold">Out of</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {myResult.data.scores.map((row) => (
-                  <tr key={row.subject}>
-                    <td className="px-3 py-2 text-slate-700">{row.subject}</td>
-                    <td className="px-3 py-2 text-right font-bold tabular-nums">{row.score}</td>
-                    <td className="px-3 py-2 text-right tabular-nums text-slate-400">{row.max}</td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr className="border-t-2 border-slate-200">
-                  <td className="px-3 py-2 font-bold text-slate-900">Total</td>
-                  <td className="px-3 py-2 text-right font-black tabular-nums text-plum">{myResult.data.total ?? '-'}</td>
-                  <td className="px-3 py-2 text-right text-xs text-slate-400">cut-off {myResult.data.cutoff ?? '-'}</td>
-                </tr>
-              </tfoot>
-            </table>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="result-subject-cards">
+            {myResult.data.scores.map((row) => (
+              <div
+                key={row.subject}
+                className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3"
+              >
+                <span className="text-sm font-semibold text-slate-700">{row.subject}</span>
+                <span className="text-sm font-black tabular-nums text-slate-900">
+                  {row.score}
+                  <span className="ml-1 text-xs font-semibold text-slate-400">/ {row.max}</span>
+                </span>
+              </div>
+            ))}
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-plum/20 bg-plum/[0.04] px-4 py-3">
+              <span className="text-sm font-bold text-plum">Total</span>
+              <span className="text-sm font-black tabular-nums text-plum">
+                {myResult.data.total ?? '-'}
+                <span className="ml-1 text-xs font-semibold text-slate-500">
+                  cut-off {myResult.data.cutoff ?? '-'}
+                </span>
+              </span>
+            </div>
           </div>
         </Card>
       )}
