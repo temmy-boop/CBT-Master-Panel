@@ -35,6 +35,7 @@
 .dark .bg-slate-50 { background-color: #020617 !important; }
 .dark .bg-slate-100 { background-color: #1e293b !important; }
 .dark .bg-slate-200 { background-color: #334155 !important; }
+.dark .bg-white\/95 { background-color: rgb(15 23 42 / 0.95) !important; }
 .dark .bg-white\/90 { background-color: rgb(15 23 42 / 0.92) !important; }
 .dark .bg-white\/85 { background-color: rgb(15 23 42 / 0.9) !important; }
 .dark .bg-white\/80 { background-color: rgb(15 23 42 / 0.82) !important; }
@@ -45,8 +46,8 @@
 .dark .text-slate-800 { color: #f8fafc !important; }
 .dark .text-slate-700,
 .dark .text-slate-600 { color: #cbd5e1 !important; }
-.dark .text-slate-500 { color: #94a3b8 !important; }
-.dark .text-slate-400 { color: #64748b !important; }
+.dark .text-slate-500 { color: #a8b6cc !important; }
+.dark .text-slate-400 { color: #94a3b8 !important; }
 
 .dark .border-slate-50 { border-color: #1e293b !important; }
 .dark .border-slate-100 { border-color: #1e293b !important; }
@@ -58,9 +59,18 @@
 .dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b !important; }
 
 .dark .text-plum { color: #9DBBFF !important; }
+.dark .text-electric { color: #4DA3FF !important; }
+.dark .text-\[\#10245F\] { color: #9DBBFF !important; }
 .dark .bg-plum { background-color: #10245F !important; }
 .dark .border-plum { border-color: #4B6FC4 !important; }
 .dark .bg-plum\/10 { background-color: rgb(16 36 95 / 0.5) !important; }
+
+/* Gold CTA buttons keep their warm surface in dark mode, so their labels
+   must stay dark navy rather than inheriting the light-on-dark plum token. */
+.dark .bg-gold,
+.dark .bg-gold-light,
+.dark .bg-gold *,
+.dark .bg-gold-light * { color: #0A1F5C !important; }
 
 .dark input,
 .dark select,
@@ -92,7 +102,8 @@
 .dark .text-emerald-800,
 .dark .text-emerald-700 { color: #6ee7b7 !important; }
 .dark .text-amber-900,
-.dark .text-amber-800 { color: #fcd34d !important; }
+.dark .text-amber-800,
+.dark .text-amber-700 { color: #fcd34d !important; }
 .dark .text-blue-900,
 .dark .text-blue-800,
 .dark .text-blue-700 { color: #93c5fd !important; }
