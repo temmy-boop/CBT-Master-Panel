@@ -20,6 +20,7 @@ import {
   CreditCard,
   Briefcase,
   GraduationCap,
+  Sparkles,
   Menu,
   X,
   type LucideIcon,
@@ -39,17 +40,20 @@ interface NavItem {
   label: string;
   icon: LucideIcon;
   roles: readonly UserRole[] | null;
+  end?: boolean;
 }
 
 const NAV_GROUPS: { title?: string; items: NavItem[] }[] = [
   {
     items: [
-      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: CANDIDATE_ROLES },
+      { to: '/super', label: 'Owner Control Centre', icon: ShieldCheck, roles: ['SUPER_ADMIN'], end: true },
+      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: CANDIDATE_ROLES, end: true },
       { to: '/progress', label: 'My application', icon: FileText, roles: ['APPLICANT'] },
-      { to: '/learning', label: 'Learning centre', icon: GraduationCap, roles: CANDIDATE_ROLES },
+      { to: '/learning', label: 'Learning centre', icon: GraduationCap, roles: CANDIDATE_ROLES, end: true },
+      { to: '/learning/practice', label: 'Learning mode', icon: Sparkles, roles: CANDIDATE_ROLES, end: true },
       { to: '/exam?demo=1', label: 'Practice CBT', icon: ClipboardCheck, roles: ['APPLICANT', 'STUDENT'] },
       { to: '/read-cbt-test', label: 'Read CBT Test', icon: BookOpen, roles: ['APPLICANT', 'STUDENT', 'PARENT'] },
-      { to: '/admin', label: 'Dashboard', icon: ShieldCheck, roles: STAFF_ROLES },
+      { to: '/admin', label: 'Dashboard', icon: ShieldCheck, roles: STAFF_ROLES, end: true },
     ],
   },
   {
@@ -209,6 +213,7 @@ export function AppShell() {
                   <NavLink
                     key={item.to}
                     to={item.to}
+                    end={item.end}
                     onClick={() => setSidebarOpen(false)}
                     className={({ isActive }) =>
                       cn(

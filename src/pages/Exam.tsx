@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { readPracticeToken } from '@/lib/practiceToken';
 import { isBookmarked, recordDemoAttempt, toggleBookmark } from '@/lib/studyStore';
 import { categoryAccent, categoryIconName } from '@/lib/examCatalog';
+import { DEMO_CATEGORY_BY_KIND } from '@/lib/learningEngine';
 import { Alert, Badge, Button, Card, Spinner } from '@/components/ui';
 import { DEMO_EXAMS, type DemoExam } from '@/data/demoExams';
 
@@ -15,18 +16,6 @@ interface ActiveExam { attempt_id: string; status: string; started_at: string; d
 interface DemoRun { exam: DemoExam; startedAt: string; }
 interface RunQuestion { id: string; text: string; options: string[]; }
 interface RunState { title: string; subject: string | null; duration: number; questions: RunQuestion[]; }
-
-const DEMO_CATEGORY_BY_KIND: Record<string, string> = {
-  WAEC: 'WAEC',
-  NECO: 'NECO',
-  'JAMB UTME': 'JAMB',
-  BECE: 'BECE',
-  NABTEB: 'NABTEB',
-  GCE: 'GCE',
-  'Common Entrance': 'COMMON_ENTRANCE',
-  'Post-UTME': 'POST_UTME',
-  'Job / Aptitude': 'JOB',
-};
 
 function clock(seconds: number): string {
   const m = Math.floor(Math.max(0, seconds) / 60);
@@ -197,12 +186,22 @@ export default function Exam() {
             <span className="text-xl text-slate-400"> / {result.total}</span>
           </p>
           <p className="text-sm text-slate-500">
-            {result.demo ? 'This was a demo practice score. It is not saved to your record.' : 'Your answers have been recorded.'}
+            {result.demo
+              ? 'Demo practice score — saved on this device for your Learning Centre only, never added to official results.'
+              : 'Your answers have been recorded.'}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Button onClick={() => { setResult(null); setDemoReview(null); queryClient.invalidateQueries({ queryKey: ['my-exams'] }); }}>
               {result.demo ? 'Practice another demo' : 'Back to examinations'}
             </Button>
+            {result.demo && (
+              <Link
+                to="/learning"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-plum px-6 text-sm font-bold text-white hover:bg-plum-light"
+              >
+                View Learning Centre
+              </Link>
+            )}
             {result.demo && (
               <Link
                 to={hasPracticeToken ? '/read-cbt-test' : '/practice'}
@@ -386,10 +385,25 @@ export default function Exam() {
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-plum/10 text-plum"><Sparkles className="h-5 w-5" /></span>
             <div>
               <p className="text-sm font-bold text-slate-900">Demo CBT practice</p>
-              <p className="mt-1 text-sm leading-relaxed text-slate-500">Try a realistic CBT exam experience for free. Each demo has a timer and shows your score at the end. Your score is not saved.</p>
+              <p className="mt-1 text-sm leading-relaxed text-slate-500">Try a realistic CBT exam experience for free. Each demo has a timer and shows your score at the end. Your demo results are saved on this device so your Learning Centre can track progress — they never count toward official results.</p>
             </div>
           </div>
           <Badge tone="green">Free demo</Badge>
+        </div>
+      </Card>
+
+      <Card className="border-electric/20 bg-electric/[0.04]">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-electric/10 text-electric"><GraduationCap className="h-5 w-5" /></span>
+            <div>
+              <p className="text-sm font-bold text-slate-900">Prefer untimed Learning Mode?</p>
+              <p className="mt-1 text-sm leading-relaxed text-slate-500">No countdown clock, instant feedback after each answer, subject drills and automatic retry of missed questions.</p>
+            </div>
+          </div>
+          <Link to="/learning/practice" className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-plum px-4 text-sm font-bold text-white hover:bg-plum-light">
+            Open Learning Mode
+          </Link>
         </div>
       </Card>
 

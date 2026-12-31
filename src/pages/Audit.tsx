@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
+import { useProfile } from '@/auth/useProfile';
 import { Alert, Collapsible, Spinner } from '@/components/ui';
 
 interface AuditRow {
@@ -26,6 +27,8 @@ function dayLabel(value: string): string {
 }
 
 export default function Audit() {
+  const profile = useProfile();
+  const role = profile.data?.role ?? null;
   const logs = useQuery({
     queryKey: ['audit', 'recent'],
     queryFn: async (): Promise<AuditRow[]> => {
@@ -58,6 +61,14 @@ export default function Audit() {
           A record of changes made through the portal.
         </p>
       </div>
+
+      {role && role !== 'SUPER_ADMIN' && (
+        <Alert tone="info" title="Row-level security limits audit visibility to SUPER_ADMIN">
+          Under the current live database policy (<code className="font-mono">audit_logs</code> SELECT is restricted to{' '}
+          <code className="font-mono">SUPER_ADMIN</code>), an empty list below is a permission boundary — not proof that zero activity occurred.
+          Question Bank edits are also not yet covered by server audit triggers; see “Recent activity (this browser)” inside Question Bank for local device logs.
+        </Alert>
+      )}
 
       {logs.isError && (
         <Alert tone="error" title="Could not load the audit log">

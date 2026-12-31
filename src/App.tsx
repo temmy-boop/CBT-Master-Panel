@@ -10,6 +10,7 @@ import Login from '@/pages/Login';
 import AuthCallback from '@/pages/AuthCallback';
 import Dashboard from '@/pages/Dashboard';
 import Learning from '@/pages/Learning';
+import LearningPractice from '@/pages/LearningPractice';
 import Resources from '@/pages/Resources';
 import PublicPlans from '@/pages/Plans';
 import ExamCatalogPage from '@/pages/ExamCatalogPage';
@@ -158,6 +159,14 @@ export default function App() {
           element={
             <RequireRole roles={CANDIDATE_ROLES}>
               <Learning />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/learning/practice"
+          element={
+            <RequireRole roles={CANDIDATE_ROLES}>
+              <LearningPractice />
             </RequireRole>
           }
         />

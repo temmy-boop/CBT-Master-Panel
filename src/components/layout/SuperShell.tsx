@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Building2,
+  ClipboardCheck,
   Database,
   ChevronDown,
+  GitBranch,
+  History,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -21,7 +24,7 @@ import { cn } from '@/lib/cn';
 
 const NAV_GROUPS: { title?: string; items: { to: string; label: string; icon: typeof LayoutDashboard; end: boolean }[] }[] = [
   {
-    items: [{ to: '/super', label: 'Overview', icon: LayoutDashboard, end: true }],
+    items: [{ to: '/super', label: 'Control Centre', icon: LayoutDashboard, end: true }],
   },
   {
     title: 'Management',
@@ -29,11 +32,16 @@ const NAV_GROUPS: { title?: string; items: { to: string; label: string; icon: ty
       { to: '/super/schools', label: 'Schools', icon: Building2, end: false },
       { to: '/super/plans', label: 'Plans', icon: Layers, end: false },
       { to: '/admin/question-bank', label: 'Question bank', icon: Database, end: true },
+      { to: '/admin/cbt', label: 'CBT builder', icon: ClipboardCheck, end: true },
     ],
   },
   {
     title: 'System',
-    items: [{ to: '/super/settings', label: 'Settings', icon: SettingsIcon, end: false }],
+    items: [
+      { to: '/admin/audit', label: 'Audit log', icon: History, end: true },
+      { to: '/admin/migration', label: 'Stage 1 readiness', icon: GitBranch, end: true },
+      { to: '/super/settings', label: 'Settings', icon: SettingsIcon, end: false },
+    ],
   },
 ];
 

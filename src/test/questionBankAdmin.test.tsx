@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import type { UserRole } from '@/types/database';
 
 const authState = vi.hoisted(() => ({
@@ -44,11 +44,17 @@ vi.mock('@/lib/supabase', () => ({
 
 import QuestionBankAdmin from '@/pages/admin/QuestionBankAdmin';
 
-function renderPage() {
+function LocationProbe() {
+  const loc = useLocation();
+  return <div data-testid="router-search">{loc.search}</div>;
+}
+
+function renderPage(initialEntry = '/admin/question-bank') {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
-      <MemoryRouter initialEntries={['/admin/question-bank']}>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <LocationProbe />
         <Routes>
           <Route path="/admin/question-bank" element={<QuestionBankAdmin />} />
           <Route path="/forbidden" element={<div>Forbidden screen</div>} />
@@ -91,6 +97,29 @@ describe('QuestionBankAdmin container', () => {
     authState.role = 'REGISTRAR';
     renderPage();
     expect(await screen.findByText('Forbidden screen')).toBeInTheDocument();
+  });
+
+  it('opens Import wizard directly for ?tab=import deep links and syncs tab clicks to the URL', async () => {
+    renderPage('/admin/question-bank?tab=import');
+
+    expect(await screen.findByText('1. Choose a question file')).toBeInTheDocument();
+    expect(screen.queryByText(/^Question papers \(/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Import wizard' }).className).toContain('bg-plum');
+    expect(screen.getByTestId('router-search').textContent).toBe('?tab=import');
+
+    // Clicking Papers clears the tab query param.
+    fireEvent.click(screen.getByRole('button', { name: 'Papers' }));
+    expect(await screen.findByText(/^Question papers \(/)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('router-search').textContent).not.toContain('tab=');
+    });
+
+    // Clicking activity tab sets ?tab=activity and renders device-local label.
+    fireEvent.click(screen.getByRole('button', { name: /Recent activity \(this browser\)/ }));
+    expect(await screen.findByText(/Recent activity in this browser \(/)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('router-search').textContent).toBe('?tab=activity');
+    });
   });
 
   it('merges server-readable, device-cached and catalogue-locked papers with honest editability', async () => {

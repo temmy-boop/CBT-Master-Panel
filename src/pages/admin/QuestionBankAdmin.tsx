@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
@@ -73,6 +73,10 @@ type ActiveView =
 
 type MainTab = 'papers' | 'import' | 'explore' | 'activity';
 
+function isMainTab(value: string | null): value is MainTab {
+  return value === 'papers' || value === 'import' || value === 'explore' || value === 'activity';
+}
+
 function isBankPurpose(purpose: string): boolean {
   return purpose !== 'ADMISSION' && purpose !== 'RECRUITMENT';
 }
@@ -110,8 +114,37 @@ export default function QuestionBankAdmin() {
   const role = profile.data?.role ?? null;
   const allowed = canAccess(role, EXAM_MANAGER_ROLES);
 
-  const [tab, setTab] = useState<MainTab>('papers');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTabParam = searchParams.get('tab');
+  const [tab, setTab] = useState<MainTab>(() => (isMainTab(initialTabParam) ? initialTabParam : 'papers'));
   const [activeView, setActiveView] = useState<ActiveView>(null);
+
+  function changeTab(next: MainTab) {
+    setTab(next);
+    if (next !== 'papers') setActiveView(null);
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev);
+        if (next === 'papers') params.delete('tab');
+        else params.set('tab', next);
+        return params;
+      },
+      { replace: true },
+    );
+  }
+
+  // Respond to external deep links such as /admin/question-bank?tab=import.
+  const urlTabParam = searchParams.get('tab');
+  useEffect(() => {
+    const next: MainTab = isMainTab(urlTabParam) ? urlTabParam : 'papers';
+    setTab((prev) => {
+      if (prev !== next) {
+        if (next !== 'papers') setActiveView(null);
+        return next;
+      }
+      return prev;
+    });
+  }, [urlTabParam]);
   const [flash, setFlash] = useState<FlashMessage | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -300,7 +333,7 @@ export default function QuestionBankAdmin() {
 
   function openPaperInWorkspace(paperId: string) {
     const item = papers.find((p) => p.paper?.id === paperId || p.catalogue?.id === paperId);
-    setTab('papers');
+    changeTab('papers');
     if (!item) {
       notify('warning', 'Paper was saved on the server, but is not in this browser’s list yet. Click Refresh to load it.');
       return;
@@ -448,7 +481,7 @@ export default function QuestionBankAdmin() {
           >
             <RefreshCw className={`h-4 w-4 ${directQuery.isFetching ? 'animate-spin' : ''}`} /> Refresh
           </Button>
-          <Button type="button" variant="secondary" onClick={() => { setTab('import'); setActiveView(null); }}>
+          <Button type="button" variant="secondary" onClick={() => changeTab('import')}>
             <Upload className="h-4 w-4" /> Import questions
           </Button>
           <Button type="button" onClick={() => setActiveView({ kind: 'new', overrides: { year: '', purpose: 'PRACTICE' } })}>
@@ -475,10 +508,7 @@ export default function QuestionBankAdmin() {
           <button
             key={t.id}
             type="button"
-            onClick={() => {
-              setTab(t.id);
-              if (t.id !== 'papers') setActiveView(null);
-            }}
+            onClick={() => changeTab(t.id)}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
               tab === t.id ? 'bg-plum text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-lilac hover:text-plum'
             }`}
