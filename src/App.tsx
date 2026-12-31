@@ -13,6 +13,7 @@ import Dashboard from '@/pages/Dashboard';
 import Learning from '@/pages/Learning';
 import Resources from '@/pages/Resources';
 import PublicPlans from '@/pages/Plans';
+import ExamCatalogPage from '@/pages/ExamCatalogPage';
 import Admin from '@/pages/Admin';
 import Audit from '@/pages/Audit';
 import Applications from '@/pages/admin/Applications';
@@ -80,6 +81,7 @@ export default function App() {
       <Route path="/results" element={<Results />} />
       <Route path="/resources" element={<Resources />} />
       <Route path="/plans" element={<PublicPlans />} />
+      <Route path="/exams" element={<ExamCatalogPage />} />
       <Route
         path="/slip/:applicationNo"
         element={

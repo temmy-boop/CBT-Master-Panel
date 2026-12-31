@@ -218,7 +218,7 @@ export default function Landing() {
           </Link>
 
           <nav className="hidden items-center gap-6 text-sm font-semibold text-slate-600 lg:flex">
-            <a href="#categories" className="hover:text-plum">Exams</a>
+            <Link to="/exams" className="hover:text-plum">Exams</Link>
             <a href="#how-it-works" className="hover:text-plum">How it works</a>
             <Link to="/resources" className="hover:text-plum">Resources</Link>
             <Link to="/plans" className="hover:text-plum">Plans</Link>
@@ -542,6 +542,7 @@ export default function Landing() {
               </div>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold text-slate-600">
+              <Link to="/exams" className="hover:text-plum">Exams</Link>
               <Link to="/exam?demo=1" className="hover:text-plum">Demo CBT</Link>
               <Link to="/practice" className="hover:text-plum">Practice PIN</Link>
               <Link to="/resources" className="hover:text-plum">Resources</Link>
