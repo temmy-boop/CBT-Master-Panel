@@ -579,107 +579,134 @@ export default function QuestionBankAdmin() {
               </select>
             </div>
 
-            {loadingPapers ? (
-              <div className="flex items-center justify-center gap-2 py-12 text-sm font-semibold text-slate-500">
-                <RefreshCw className="h-4 w-4 animate-spin" /> Loading papers…
-              </div>
-            ) : filteredPapers.length === 0 ? (
-              <div className="rounded-xl bg-slate-50 py-12 text-center text-sm text-slate-500">
-                <Layers className="mx-auto mb-2 h-8 w-8 text-slate-300" />
-                <p className="font-semibold text-slate-700">No papers match these filters.</p>
-                <p className="mt-1 text-xs">
-                  Create a new paper or import a CSV/Excel file to start building your question bank.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {filteredPapers.map((item) => {
-                  const bankPaper = Boolean(item.paper && isBankPurpose(item.purpose));
-                  const isEditableWorkspace = Boolean(item.editable && item.paper && bankPaper);
-                  const gov = item.paper ? checkPublishReadiness(item.paper.questions) : null;
+          </Card>
 
-                  return (
-                    <div key={item.key} className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-plum/30 hover:shadow-sm">
-                      <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div className="min-w-0 flex-1 space-y-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-base font-black text-slate-900">{item.title}</h3>
-                            <Badge tone={statusTone(item.status)}>{item.status}</Badge>
-                            <OriginBadge origin={item.origin} />
-                            {!isBankPurpose(item.purpose) && <Badge tone="slate">Managed in Examinations</Badge>}
-                          </div>
+          {loadingPapers ? (
+            <Card className="flex items-center justify-center gap-2 py-12 text-sm font-semibold text-slate-500">
+              <RefreshCw className="h-4 w-4 animate-spin" /> Loading papers…
+            </Card>
+          ) : filteredPapers.length === 0 ? (
+            <Card className="py-12 text-center text-sm text-slate-500">
+              <Layers className="mx-auto mb-2 h-8 w-8 text-slate-300" />
+              <p className="font-semibold text-slate-700">No papers match these filters.</p>
+              <p className="mt-1 text-xs">
+                Create a new paper or import a CSV/Excel file to start building your question bank.
+              </p>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="paper-card-grid">
+              {filteredPapers.map((item) => {
+                const bankPaper = Boolean(item.paper && isBankPurpose(item.purpose));
+                const isEditableWorkspace = Boolean(item.editable && item.paper && bankPaper);
+                const gov = item.paper ? checkPublishReadiness(item.paper.questions) : null;
+                const durationMins = item.paper?.duration ?? item.catalogue?.duration ?? null;
+                const classLevel = item.paper?.class_level || item.catalogue?.class_level || null;
 
-                          <p className="text-xs text-slate-600">
-                            <span className="font-semibold">{item.subject || 'No subject set'}</span>
-                            {' · '}
-                            {categoryDisplayLabel(item.purpose)} ({item.purpose})
-                            {' · '}
-                            {item.year ? `Year ${item.year}` : 'General (all years)'}
-                            {' · '}
-                            <strong>{item.questionCount}</strong> question{item.questionCount === 1 ? '' : 's'}
-                            {item.catalogue ? ` · ${item.catalogue.duration} mins` : item.paper ? ` · ${item.paper.duration} mins` : ''}
-                            {item.paper?.class_level ? ` · ${item.paper.class_level}` : ''}
-                          </p>
+                return (
+                  <article
+                    key={item.key}
+                    className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-plum/40 hover:shadow-md"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge tone={statusTone(item.status)}>{item.status}</Badge>
+                        <OriginBadge origin={item.origin} />
+                        {!isBankPurpose(item.purpose) && <Badge tone="slate">Managed in Examinations</Badge>}
+                      </div>
 
-                          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
-                            {item.origin === 'device_copy' && item.cachedAt && (
-                              <span className="inline-flex items-center gap-1 text-amber-700">
-                                <Clock className="h-3 w-3" /> Cached on this device {formatDateTime(item.cachedAt)}
-                              </span>
-                            )}
-                            {item.origin === 'catalogue_locked' && (
-                              <span className="inline-flex items-center gap-1 text-slate-500">
-                                <Lock className="h-3 w-3" /> Questions hidden by RLS for your role — never blind-overwritten
-                              </span>
-                            )}
-                            {gov && gov.unverifiedCount > 0 && (
-                              <span className="inline-flex items-center gap-1 text-amber-700">
-                                <AlertTriangle className="h-3 w-3" /> {gov.unverifiedCount} classified question(s) awaiting review
-                              </span>
-                            )}
-                            {gov && gov.licenseBlockedCount > 0 && (
-                              <span className="inline-flex items-center gap-1 text-rose-700">
-                                <ShieldCheck className="h-3 w-3" /> {gov.licenseBlockedCount} licence check(s) open
-                              </span>
-                            )}
-                          </div>
+                      <div>
+                        <h3 className="text-base font-black leading-snug text-slate-900">{item.title}</h3>
+                        <p className="mt-1 text-xs text-slate-600">
+                          <span className="font-semibold text-slate-700">{item.subject || 'No subject set'}</span>
+                          {' · '}
+                          {categoryDisplayLabel(item.purpose)} ({item.purpose})
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-2 rounded-xl bg-slate-50 px-2 py-2.5 text-center">
+                        <div>
+                          <p className="text-sm font-black text-slate-900">{item.questionCount}</p>
+                          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Questions</p>
                         </div>
+                        <div>
+                          <p className="text-sm font-black text-slate-900">{durationMins ?? '—'}</p>
+                          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Minutes</p>
+                        </div>
+                        <div>
+                          <p className="text-sm font-black text-slate-900">{item.year ?? 'All'}</p>
+                          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Year</p>
+                        </div>
+                        <div className="min-w-0" title={classLevel ?? undefined}>
+                          <p className="truncate text-xs font-black leading-5 text-slate-900">{classLevel ?? '—'}</p>
+                          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Class</p>
+                        </div>
+                      </div>
 
-                        <div className="flex flex-wrap items-center gap-2">
-                          {item.paper && item.paper.questions.length > 0 && (
-                            <>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => {
-                                  downloadQuestionsCsv(item.paper?.questions ?? [], `${fileSlug(item.title)}-questions.csv`);
-                                }}
-                              >
-                                Export CSV
-                              </Button>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => {
-                                  if (item.paper) downloadQuestionsJson(item.paper.questions, `${fileSlug(item.title)}-questions.json`, item.paper.title);
-                                }}
-                              >
-                                JSON
-                              </Button>
-                            </>
+                      {(item.origin === 'device_copy' || item.origin === 'catalogue_locked' || (gov && (gov.unverifiedCount > 0 || gov.licenseBlockedCount > 0))) && (
+                        <div className="space-y-1.5 border-t border-slate-100 pt-2.5 text-[11px]">
+                          {item.origin === 'device_copy' && item.cachedAt && (
+                            <p className="flex items-center gap-1.5 text-amber-700">
+                              <Clock className="h-3 w-3 shrink-0" /> Cached on this device {formatDateTime(item.cachedAt)}
+                            </p>
                           )}
+                          {item.origin === 'catalogue_locked' && (
+                            <p className="flex items-start gap-1.5 text-slate-500">
+                              <Lock className="mt-0.5 h-3 w-3 shrink-0" /> Questions hidden by RLS for your role — never blind-overwritten
+                            </p>
+                          )}
+                          {gov && gov.unverifiedCount > 0 && (
+                            <p className="flex items-center gap-1.5 font-semibold text-amber-700">
+                              <AlertTriangle className="h-3 w-3 shrink-0" /> {gov.unverifiedCount} question(s) awaiting review
+                            </p>
+                          )}
+                          {gov && gov.licenseBlockedCount > 0 && (
+                            <p className="flex items-center gap-1.5 font-semibold text-rose-700">
+                              <ShieldCheck className="h-3 w-3 shrink-0" /> {gov.licenseBlockedCount} licence check(s) open
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
 
-                          {isEditableWorkspace ? (
-                            <Button type="button" size="sm" onClick={() => setActiveView({ kind: 'workspace', item })}>
-                              <Database className="h-3.5 w-3.5" /> Open editor
-                            </Button>
-                          ) : (
-                            <Button type="button" size="sm" variant="secondary" onClick={() => setActiveView({ kind: 'readonly', item })}>
-                              <Eye className="h-3.5 w-3.5" /> View details
-                            </Button>
-                          )}
+                    <div className="mt-auto pt-4">
+                      <div className="border-t border-slate-100 pt-3">
+                        {isEditableWorkspace ? (
+                          <Button type="button" size="sm" className="w-full" onClick={() => setActiveView({ kind: 'workspace', item })}>
+                            <Database className="h-3.5 w-3.5" /> Open editor
+                          </Button>
+                        ) : (
+                          <Button type="button" size="sm" variant="secondary" className="w-full" onClick={() => setActiveView({ kind: 'readonly', item })}>
+                            <Eye className="h-3.5 w-3.5" /> View details
+                          </Button>
+                        )}
+
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5">
+                          <div className="flex flex-wrap items-center gap-1">
+                            {item.paper && item.paper.questions.length > 0 && (
+                              <>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => {
+                                    downloadQuestionsCsv(item.paper?.questions ?? [], `${fileSlug(item.title)}-questions.csv`);
+                                  }}
+                                >
+                                  Export CSV
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => {
+                                    if (item.paper) downloadQuestionsJson(item.paper.questions, `${fileSlug(item.title)}-questions.json`, item.paper.title);
+                                  }}
+                                >
+                                  JSON
+                                </Button>
+                              </>
+                            )}
+                          </div>
 
                           {item.origin === 'device_copy' && item.paper && (
                             confirmRemoveCacheId === item.paper.id ? (
@@ -712,18 +739,19 @@ export default function QuestionBankAdmin() {
                             )
                           )}
                         </div>
+
+                        {confirmRemoveCacheId && item.paper && confirmRemoveCacheId === item.paper.id && (
+                          <p className="mt-2 text-xs text-amber-800">
+                            This only removes the cached copy stored in this browser. The paper on the server is not deleted. If RLS hides it on SELECT, it will then show here as “Catalogue-only” (if Published).
+                          </p>
+                        )}
                       </div>
-                      {confirmRemoveCacheId && item.paper && confirmRemoveCacheId === item.paper.id && (
-                        <p className="mt-2 text-xs text-amber-800">
-                          This only removes the cached copy stored in this browser. The paper on the server is not deleted. If RLS hides it on SELECT, it will then show here as “Catalogue-only” (if Published).
-                        </p>
-                      )}
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </Card>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 

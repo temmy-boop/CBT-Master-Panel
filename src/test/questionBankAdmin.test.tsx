@@ -134,6 +134,9 @@ describe('QuestionBankAdmin container', () => {
     expect(openButtons).toHaveLength(2);
     const viewButtons = screen.getAllByRole('button', { name: /View details/i });
     expect(viewButtons).toHaveLength(1);
+
+    const grid = screen.getByTestId('paper-card-grid');
+    expect(grid.querySelectorAll('article')).toHaveLength(3);
   });
 
   it('opens the 5-step Import Wizard without crashing', async () => {
