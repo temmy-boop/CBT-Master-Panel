@@ -18,6 +18,7 @@ import {
   MessageSquare,
   CreditCard,
   Briefcase,
+  GraduationCap,
   Menu,
   X,
   type LucideIcon,
@@ -44,6 +45,7 @@ const NAV_GROUPS: { title?: string; items: NavItem[] }[] = [
     items: [
       { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: CANDIDATE_ROLES },
       { to: '/progress', label: 'My application', icon: FileText, roles: ['APPLICANT'] },
+      { to: '/learning', label: 'Learning centre', icon: GraduationCap, roles: CANDIDATE_ROLES },
       { to: '/exam?demo=1', label: 'Practice CBT', icon: ClipboardCheck, roles: ['APPLICANT', 'STUDENT'] },
       { to: '/read-cbt-test', label: 'Read CBT Test', icon: BookOpen, roles: ['APPLICANT', 'STUDENT', 'PARENT'] },
       { to: '/admin', label: 'Dashboard', icon: ShieldCheck, roles: STAFF_ROLES },

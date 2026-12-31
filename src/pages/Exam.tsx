@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, Clock, FlaskConical, GraduationCap, LockKeyhole, PlayCircle, Send, Sparkles } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { readPracticeToken } from '@/lib/practiceToken';
+import { recordDemoAttempt } from '@/lib/studyStore';
 import { categoryAccent, categoryIconName } from '@/lib/examCatalog';
 import { Alert, Badge, Button, Card, Spinner } from '@/components/ui';
 import { DEMO_EXAMS, type DemoExam } from '@/data/demoExams';
@@ -124,11 +125,25 @@ export default function Exam() {
   function submitDemo(run: DemoRun) {
     const currentAnswers = { ...answersRef.current };
     let score = 0;
+    const wrongQuestionIds: string[] = [];
     for (const q of run.exam.questions) {
       if (currentAnswers[q.id] === String(q.answer)) score += 1;
+      else wrongQuestionIds.push(q.id);
     }
     try {
       localStorage.setItem('cbt_demo_completed', '1');
+      recordDemoAttempt({
+        id: `${run.startedAt}:${run.exam.id}`,
+        examId: run.exam.id,
+        title: run.exam.title,
+        category: DEMO_CATEGORY_BY_KIND[run.exam.kind] ?? 'GENERIC',
+        subject: run.exam.subject,
+        score,
+        total: run.exam.questions.length,
+        answered: Object.keys(currentAnswers).length,
+        completedAt: new Date().toISOString(),
+        wrongQuestionIds,
+      });
     } catch {
       // Ignore storage errors.
     }

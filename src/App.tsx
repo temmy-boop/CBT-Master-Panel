@@ -10,6 +10,9 @@ import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
 import AuthCallback from '@/pages/AuthCallback';
 import Dashboard from '@/pages/Dashboard';
+import Learning from '@/pages/Learning';
+import Resources from '@/pages/Resources';
+import PublicPlans from '@/pages/Plans';
 import Admin from '@/pages/Admin';
 import Audit from '@/pages/Audit';
 import Applications from '@/pages/admin/Applications';
@@ -23,7 +26,7 @@ import Reports from '@/pages/admin/Reports';
 import Notifications from '@/pages/admin/Notifications';
 import SuperAdmin from '@/pages/super/SuperAdmin';
 import Schools from '@/pages/super/Schools';
-import Plans from '@/pages/super/Plans';
+import SuperPlans from '@/pages/super/Plans';
 import SuperSettings from '@/pages/super/Settings';
 import CbtBuilder from '@/pages/admin/CbtBuilder';
 import Recruitment from '@/pages/admin/Recruitment';
@@ -75,6 +78,8 @@ export default function App() {
       <Route path="/apply" element={<Apply />} />
       <Route path="/practice" element={<Practice />} />
       <Route path="/results" element={<Results />} />
+      <Route path="/resources" element={<Resources />} />
+      <Route path="/plans" element={<PublicPlans />} />
       <Route
         path="/slip/:applicationNo"
         element={
@@ -128,6 +133,14 @@ export default function App() {
           element={
             <RequireRole roles={CANDIDATE_ROLES}>
               <ReadCbtTest />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/learning"
+          element={
+            <RequireRole roles={CANDIDATE_ROLES}>
+              <Learning />
             </RequireRole>
           }
         />
@@ -264,7 +277,7 @@ export default function App() {
       >
         <Route path="/super" element={<SuperAdmin />} />
         <Route path="/super/schools" element={<Schools />} />
-        <Route path="/super/plans" element={<Plans />} />
+        <Route path="/super/plans" element={<SuperPlans />} />
         <Route path="/super/settings" element={<SuperSettings />} />
       </Route>
 
@@ -274,4 +287,5 @@ export default function App() {
     </>
   );
 }
+
 
