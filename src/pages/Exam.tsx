@@ -127,6 +127,11 @@ export default function Exam() {
     for (const q of run.exam.questions) {
       if (currentAnswers[q.id] === String(q.answer)) score += 1;
     }
+    try {
+      localStorage.setItem('cbt_demo_completed', '1');
+    } catch {
+      // Ignore storage errors.
+    }
     setResult({ score, total: run.exam.questions.length, demo: true, title: run.exam.title });
     setDemoReview({ exam: run.exam, answers: currentAnswers });
     setDemoRun(null);

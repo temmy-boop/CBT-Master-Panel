@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
   CalendarClock,
+  CheckCircle2,
   ClipboardCheck,
   ClipboardList,
   FileSearch,
@@ -258,7 +259,42 @@ export default function Dashboard() {
     : profile.data?.full_name;
   const hasPin = Boolean(pinStatus.data?.has_unused_pin);
   const hasPracticeToken = Boolean(readPracticeToken());
+  const hasCompletedDemo = (() => {
+    try {
+      return localStorage.getItem('cbt_demo_completed') === '1';
+    } catch {
+      return false;
+    }
+  })();
   const loading = apps.isLoading || pinStatus.isLoading || myResult.isLoading;
+
+  const checklist = [
+    {
+      label: 'Try a free demo CBT',
+      done: hasCompletedDemo,
+      to: '/exam?demo=1',
+      cta: 'Start demo',
+    },
+    {
+      label: 'Unlock real past questions (PIN/token)',
+      done: hasPracticeToken,
+      to: hasPracticeToken ? '/read-cbt-test' : '/practice',
+      cta: hasPracticeToken ? 'Open tests' : 'Get PIN',
+    },
+    {
+      label: application ? 'Track admission application' : 'Start admission application',
+      done: Boolean(application),
+      to: application ? '/progress' : '/apply',
+      cta: application ? 'View progress' : 'Apply',
+    },
+    {
+      label: 'Check published result',
+      done: Boolean(myResult.data),
+      to: '/results',
+      cta: 'View result',
+    },
+  ];
+  const checklistDone = checklist.filter((item) => item.done).length;
 
   const actions: DashboardCard[] = [
     {
@@ -369,6 +405,42 @@ export default function Dashboard() {
           ))
         )}
       </div>
+
+      {!loading && (
+        <Card className="space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Study checklist</p>
+              <h2 className="mt-1 text-lg font-black text-slate-900">Your next steps</h2>
+              <p className="mt-1 text-sm text-slate-500">A simple guide based on your current activity.</p>
+            </div>
+            <Badge tone={checklistDone === checklist.length ? 'green' : 'blue'}>
+              {checklistDone}/{checklist.length} done
+            </Badge>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {checklist.map((item) => (
+              <div
+                key={item.label}
+                className={`flex items-start justify-between gap-3 rounded-xl border p-3 ${item.done ? 'border-emerald-200 bg-emerald-50/60' : 'border-slate-200 bg-slate-50'}`}
+              >
+                <div className="flex items-start gap-3">
+                  <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${item.done ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-slate-400 border border-slate-200'}`}>
+                    {item.done ? <CheckCircle2 className="h-4 w-4" /> : <span className="h-2 w-2 rounded-full bg-slate-300" />}
+                  </span>
+                  <div>
+                    <p className={`text-sm font-semibold ${item.done ? 'text-emerald-900' : 'text-slate-800'}`}>{item.label}</p>
+                    <p className="mt-0.5 text-xs text-slate-500">{item.done ? 'Completed' : 'Not done yet'}</p>
+                  </div>
+                </div>
+                <Link to={item.to} className="shrink-0 text-xs font-bold text-plum hover:underline">
+                  {item.cta}
+                </Link>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-5">
         <Card className="space-y-3 lg:col-span-3">
