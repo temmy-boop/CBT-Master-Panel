@@ -1,7 +1,22 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, GraduationCap, LockKeyhole } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  FileSearch,
+  GraduationCap,
+  KeyRound,
+  LockKeyhole,
+  PlayCircle,
+  ShieldCheck,
+  Sparkles,
+  Trophy,
+} from 'lucide-react';
 import { Badge, Card } from '@/components/ui';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { EXAM_CATEGORIES } from '@/lib/examCatalog';
 import { useCurrentSession, useSchoolContext, useSettings } from '@/hooks/usePortal';
 import type { AdmissionSession } from '@/types/database';
 
@@ -43,7 +58,7 @@ function SessionPanel({
         <dl className="grid grid-cols-3 divide-x divide-slate-100">
           <div className="min-w-0 px-2 py-3 text-center">
             <dd className="truncate text-sm font-black text-plum">
-              {session ? formatNaira(session.pin_price) : '—'}
+              {session ? formatNaira(session.pin_price) : '-'}
             </dd>
             <dt className="mt-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-400">
               PIN
@@ -55,7 +70,7 @@ function SessionPanel({
                 ? session.application_fee === 0
                   ? 'Included'
                   : formatNaira(session.application_fee)
-                : '—'}
+                : '-'}
             </dd>
             <dt className="mt-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-400">
               App fee
@@ -84,7 +99,7 @@ function SessionPanel({
         <div className="flex items-baseline justify-between gap-4 border-b border-slate-100 pb-3">
           <dt className="text-sm text-slate-500">Registration PIN</dt>
           <dd className="text-lg font-black text-plum">
-            {session ? formatNaira(session.pin_price) : '—'}
+            {session ? formatNaira(session.pin_price) : '-'}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-4 border-b border-slate-100 pb-3">
@@ -94,7 +109,7 @@ function SessionPanel({
               ? session.application_fee === 0
                 ? 'Included in PIN'
                 : formatNaira(session.application_fee)
-              : '—'}
+              : '-'}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-4">
@@ -105,13 +120,72 @@ function SessionPanel({
         </div>
       </dl>
 
-      <p className="mt-6 rounded-lg bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-500 text-center">
+      <p className="mt-6 rounded-lg bg-slate-50 px-3 py-2 text-center text-xs leading-relaxed text-slate-500">
         Applications open in the portal. Payment is handled by Paystack; no card details are
         stored by the school.
       </p>
     </Card>
   );
 }
+
+const FEATURED_CATEGORIES = EXAM_CATEGORIES.filter((item) =>
+  ['WAEC', 'NECO', 'JAMB', 'BECE', 'NABTEB', 'GCE', 'COMMON_ENTRANCE', 'POST_UTME', 'JOB', 'APTITUDE'].includes(
+    item.code,
+  ),
+);
+
+const TRUST_ITEMS = [
+  { icon: Clock, label: 'Timed CBT simulation' },
+  { icon: CheckCircle2, label: 'Auto-saved answers' },
+  { icon: ShieldCheck, label: 'Paystack checkout' },
+  { icon: Trophy, label: 'Instant score summary' },
+];
+
+const STEPS = [
+  {
+    icon: BookOpen,
+    title: 'Pick your exam',
+    body: 'Choose a category and year, or jump straight into a free demo with no sign-up friction.',
+  },
+  {
+    icon: ClipboardCheck,
+    title: 'Take the timed test',
+    body: 'Navigate questions, answer at your pace and let the timer auto-submit when time runs out.',
+  },
+  {
+    icon: Trophy,
+    title: 'See your score',
+    body: 'Review demo answers instantly, or save your paid practice score to your account record.',
+  },
+];
+
+const FAQ = [
+  {
+    question: 'Is demo practice really free?',
+    answer:
+      'Yes. Demo CBT tests are free and include a timer and an answer review at the end. Demo scores are for practice only and are not saved to your record.',
+  },
+  {
+    question: 'How do I unlock real past questions?',
+    answer:
+      'Real published past-question papers require a separate Practice CBT PIN/token. Buy a PIN on the Practice page, enter it once on Read CBT Test, and start a timed paper.',
+  },
+  {
+    question: 'Is the admission PIN the same as the practice PIN?',
+    answer:
+      'No. An admission registration PIN is for submitting an application for the current session. A Practice CBT PIN unlocks real past-question practice papers.',
+  },
+  {
+    question: 'How do I check my admission result?',
+    answer:
+      'Open Check my result and enter your examination number and date of birth. Your published subject scores and outcome appear once the school releases them.',
+  },
+  {
+    question: 'Are my answers saved while I take a test?',
+    answer:
+      'Yes. Your selections are saved as you choose them, and the test auto-submits when the timer expires. Paid practice attempts and best scores stay on your account record.',
+  },
+];
 
 export default function Landing() {
   const settings = useSettings();
@@ -129,130 +203,355 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-sm">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
-          <Link to="/" className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <img
-              src={logoUrl}
-              alt=""
-              className="h-8 w-8 shrink-0 object-contain sm:h-10 sm:w-10"
-            />
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link to="/" className="flex min-w-0 items-center gap-3">
+            <img src={logoUrl} alt="" className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10" />
             <div className="min-w-0">
-              <p className="truncate text-[13px] font-bold leading-tight text-plum sm:text-sm">
+              <p className="truncate text-[13px] font-black leading-tight text-plum sm:text-sm">
                 {schoolName}
               </p>
-              <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-400 sm:text-[11px]">
+              <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-400">
                 {tagline}
               </p>
             </div>
           </Link>
+
+          <nav className="hidden items-center gap-6 text-sm font-semibold text-slate-600 lg:flex">
+            <a href="#categories" className="hover:text-plum">Exams</a>
+            <a href="#how-it-works" className="hover:text-plum">How it works</a>
+            <a href="#admissions" className="hover:text-plum">Admissions</a>
+            <a href="#faq" className="hover:text-plum">FAQ</a>
+          </nav>
+
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <ThemeToggle className="h-8 w-8 sm:h-9 sm:w-9" />
+            <ThemeToggle className="h-9 w-9" />
             <Link
               to="/login"
-              className="whitespace-nowrap rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-plum hover:bg-slate-50 sm:border-0 sm:px-0 sm:py-0 sm:text-sm sm:hover:bg-transparent sm:hover:underline"
+              className="hidden whitespace-nowrap rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-plum hover:bg-slate-50 sm:inline-flex sm:text-sm"
             >
-              <span className="hidden sm:inline">Staff sign in</span>
-              <span className="sm:hidden">Sign in</span>
+              Staff sign in
+            </Link>
+            <Link
+              to="/exam?demo=1"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-plum px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-plum-light sm:px-4 sm:text-sm"
+            >
+              <PlayCircle className="h-4 w-4" />
+              Try demo
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-12 lg:py-20">
-        <div className="grid gap-5 sm:gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-10">
-          <div>
-            <Badge tone={admissionsOpen ? 'green' : 'amber'}>
-              {admissionsOpen ? 'Admissions open' : 'Admissions closed'}
-            </Badge>
+      <main>
+        {/* Hero */}
+        <section className="relative overflow-hidden bg-plum text-white">
+          <div className="pointer-events-none absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_20%,#0A6BFF_0,transparent_45%),radial-gradient(circle_at_85%_10%,#FF8A00_0,transparent_38%)]" />
+          <div className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full border border-white/10" />
+          <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:py-24">
+            <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold">
+                  <Sparkles className="h-3.5 w-3.5 text-gold-light" />
+                  {admissionsOpen ? 'Admissions open - apply now' : 'Free demo CBT available now'}
+                </span>
 
-            <h1 className="mt-3 whitespace-nowrap text-[clamp(14px,4vw,32px)] font-black leading-[1.05] tracking-tight text-plum sm:mt-3">
-              Nigeria's #1 CBT Master Panel
-            </h1>
+                <h1 className="mt-5 text-3xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">
+                  Prepare for every CBT exam.
+                  <span className="mt-1 block text-gold-light">One confident platform.</span>
+                </h1>
 
-            <div className="mt-4 lg:hidden">
-              <SessionPanel session={session.data} compact />
+                <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">
+                  Practise WAEC, NECO, JAMB, BECE, Post-UTME and job aptitude tests in a real timed
+                  CBT environment. Start with a free demo, unlock real past questions with a PIN,
+                  and manage your admission application in one place.
+                </p>
+
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Link
+                    to="/exam?demo=1"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-gold px-5 text-sm font-black text-plum shadow-lg transition hover:bg-gold-light"
+                  >
+                    <PlayCircle className="h-4 w-4" /> Start free demo
+                  </Link>
+                  <Link
+                    to="/practice"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 text-sm font-bold text-white transition hover:bg-white/20"
+                  >
+                    <KeyRound className="h-4 w-4" /> Get practice PIN
+                  </Link>
+                  <Link
+                    to="/results"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-white/25 px-5 text-sm font-bold text-white transition hover:bg-white/10"
+                  >
+                    <FileSearch className="h-4 w-4" /> Check result
+                  </Link>
+                </div>
+
+                <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {TRUST_ITEMS.map(({ icon: Icon, label }) => (
+                    <div key={label} className="flex items-center gap-2 text-xs font-semibold text-white/80">
+                      <Icon className="h-4 w-4 shrink-0 text-gold-light" />
+                      <span>{label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur sm:p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/70">
+                    Admissions &amp; exam snapshot
+                  </p>
+                  <Badge tone={admissionsOpen ? 'green' : 'amber'}>
+                    {admissionsOpen ? 'Open' : 'Closed'}
+                  </Badge>
+                </div>
+                <div className="mt-4 rounded-xl bg-white p-3 text-slate-900 shadow-sm">
+                  <SessionPanel session={session.data} compact />
+                </div>
+                <div className="mt-4 space-y-2 text-sm text-white/85">
+                  <Link
+                    to={admissionsOpen ? '/apply' : '/progress'}
+                    className="flex items-center justify-between rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-bold transition hover:bg-white/15"
+                  >
+                    {admissionsOpen ? 'Start an application' : 'Track your application'}
+                    <ArrowRight className="h-4 w-4 text-gold-light" />
+                  </Link>
+                  <Link
+                    to="/read-cbt-test"
+                    className="flex items-center justify-between rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-bold transition hover:bg-white/15"
+                  >
+                    Read CBT Test (PIN)
+                    <ArrowRight className="h-4 w-4 text-gold-light" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Categories */}
+        <section id="categories" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+          <div className="max-w-2xl">
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-electric">Exam coverage</p>
+            <h2 className="mt-2 text-2xl font-black tracking-tight text-plum sm:text-3xl">
+              Built for the exams that matter
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Try free demo papers across these categories. Published past-question papers unlock
+              with a Practice CBT PIN and year selection.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {FEATURED_CATEGORIES.map((category) => (
+              <Link
+                key={category.code}
+                to="/exam?demo=1"
+                className="group rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-plum/30 hover:shadow-md"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-plum/10 text-plum transition group-hover:bg-plum group-hover:text-white">
+                  <GraduationCap className="h-4 w-4" />
+                </span>
+                <p className="mt-3 text-sm font-black text-slate-900">{category.label}</p>
+                <p className="mt-1 text-xs font-semibold text-electric group-hover:underline">
+                  Practise demo &rarr;
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section id="how-it-works" className="border-y border-slate-200 bg-white">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+            <div className="max-w-2xl">
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-electric">How it works</p>
+              <h2 className="mt-2 text-2xl font-black tracking-tight text-plum sm:text-3xl">
+                From first question to final score
+              </h2>
             </div>
 
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:mt-4 sm:text-base text-center">
-              Practise and Experience all Old and New CBT Test for Jobs Applications, WAEC, NECO, JAMB and More....All in one Platform
-            </p>
+            <div className="mt-8 grid gap-5 md:grid-cols-3">
+              {STEPS.map(({ icon: Icon, title, body }, index) => (
+                <Card key={title} className="space-y-3 p-5">
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-plum text-white">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="text-2xl font-black text-slate-200">0{index + 1}</span>
+                  </div>
+                  <h3 className="text-base font-black text-slate-900">{title}</h3>
+                  <p className="text-sm leading-relaxed text-slate-600">{body}</p>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
 
-            <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* Two paths */}
+        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+          <div className="grid gap-5 lg:grid-cols-2">
+            <Card className="flex flex-col justify-between space-y-5 border-plum/15 bg-plum/[0.03] p-6">
+              <div className="space-y-3">
+                <Badge tone="blue"><Sparkles className="mr-1 inline h-3 w-3" /> Free</Badge>
+                <h3 className="text-xl font-black text-plum">Demo CBT practice</h3>
+                <p className="text-sm leading-relaxed text-slate-600">
+                  Experience the full CBT interface with timed questions, auto-submit and an
+                  instant answer review showing the correct option for every question. No payment
+                  and no saved score required.
+                </p>
+                <ul className="space-y-2 text-sm text-slate-700">
+                  <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-electric" /> Multiple exam categories</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-electric" /> Answer review after submit</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-electric" /> Realistic countdown timer</li>
+                </ul>
+              </div>
               <Link
-                to="/apply"
-                className="col-span-1 rounded-lg bg-plum text-sm font-bold text-white shadow-sm transition-colors hover:bg-plum-light flex items-center justify-center gap-2"
+                to="/exam?demo=1"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-plum text-sm font-bold text-white transition hover:bg-plum-light"
               >
-                Start an application
-                <ArrowRight className="h-4 w-4" />
+                <PlayCircle className="h-4 w-4" /> Start a free demo
+              </Link>
+            </Card>
+
+            <Card className="flex flex-col justify-between space-y-5 p-6">
+              <div className="space-y-3">
+                <Badge tone="amber"><LockKeyhole className="mr-1 inline h-3 w-3" /> PIN required</Badge>
+                <h3 className="text-xl font-black text-slate-900">Real past-question papers</h3>
+                <p className="text-sm leading-relaxed text-slate-600">
+                  Unlock published CBT papers by category and year with a Practice CBT PIN/token.
+                  Your answers and scores are saved to your account so you can track attempts and
+                  your best score.
+                </p>
+                <ul className="space-y-2 text-sm text-slate-700">
+                  <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-plum" /> Category and year selection</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-plum" /> Saved attempts and best scores</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-plum" /> Secure Paystack payment</li>
+                </ul>
+              </div>
+              <Link
+                to="/practice"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-sm font-bold text-slate-800 transition hover:bg-slate-50"
+              >
+                <KeyRound className="h-4 w-4" /> Get a Practice CBT PIN
+              </Link>
+            </Card>
+          </div>
+        </section>
+
+        {/* Admissions */}
+        <section id="admissions" className="border-y border-slate-200 bg-white">
+          <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-2">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-electric">Admissions</p>
+              <h2 className="mt-2 text-2xl font-black tracking-tight text-plum sm:text-3xl">
+                Apply, track and check your result
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                Buy a registration PIN when applications are open, complete your admission form,
+                follow your status from submission to admission, and check your published result
+                with your exam number and date of birth.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link
+                  to={admissionsOpen ? '/apply' : '/progress'}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-plum px-5 text-sm font-bold text-white transition hover:bg-plum-light"
+                >
+                  <GraduationCap className="h-4 w-4" />
+                  {admissionsOpen ? 'Start application' : 'Track application'}
+                </Link>
+                <Link
+                  to="/results"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 px-5 text-sm font-bold text-slate-800 transition hover:bg-slate-50"
+                >
+                  <FileSearch className="h-4 w-4" /> Check my result
+                </Link>
+              </div>
+              <p className="mt-4 text-xs text-slate-500">
+                Need help? Contact the admissions office with your application number, or use the
+                support contacts on the Practice page for PIN issues.
+              </p>
+            </div>
+            <SessionPanel session={session.data} />
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
+          <div className="text-center">
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-electric">Questions</p>
+            <h2 className="mt-2 text-2xl font-black tracking-tight text-plum sm:text-3xl">
+              Frequently asked
+            </h2>
+          </div>
+          <div className="mt-8 space-y-3">
+            {FAQ.map(({ question, answer }) => (
+              <details
+                key={question}
+                className="group rounded-xl border border-slate-200 bg-white p-4 shadow-sm open:border-plum/25"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-slate-900">
+                  {question}
+                  <span className="text-lg font-black text-plum transition group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600">{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* Final CTA */}
+        <section className="bg-plum text-white">
+          <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 px-4 py-12 text-center sm:px-6 sm:py-16">
+            <h2 className="text-2xl font-black tracking-tight sm:text-3xl">
+              Ready to test yourself?
+            </h2>
+            <p className="max-w-xl text-sm text-white/80">
+              Jump into a free timed demo now, or unlock real past-question papers with a Practice
+              CBT PIN.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                to="/exam?demo=1"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-gold px-6 text-sm font-black text-plum transition hover:bg-gold-light"
+              >
+                <PlayCircle className="h-4 w-4" /> Start free demo
               </Link>
               <Link
                 to="/practice"
-                className="col-span-1 rounded-lg bg-plum text-sm font-bold text-white shadow-sm transition-colors hover:bg-plum-light flex items-center justify-center gap-2"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 text-sm font-bold text-white transition hover:bg-white/20"
               >
-                <GraduationCap className="h-4 w-4 text-gold-light" />
-                Practice CBT
-              </Link>
-              <Link
-                to="/results"
-                className="col-span-1 rounded-lg border border-slate-200 bg-white text-sm font-bold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 flex items-center justify-center gap-2"
-              >
-                Check my result
+                <KeyRound className="h-4 w-4" /> Unlock past questions
               </Link>
             </div>
-
-            <p className="mt-2.5 flex items-center justify-center gap-1 whitespace-nowrap text-center text-[clamp(7.5px,2.5vw,11px)] text-slate-400 sm:mt-4 sm:gap-2 sm:text-xs">
-              <LockKeyhole className="hidden h-3 w-3 shrink-0 min-[300px]:block sm:h-3.5 sm:w-3.5" />
-              Candidate results require your examination number and date of birth.
-            </p>
           </div>
-
-          <div className="hidden lg:block">
-            <SessionPanel session={session.data} />
-          </div>
-        </div>
+        </section>
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-          <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-start sm:justify-between sm:text-left">
-            <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:items-start sm:text-left">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-3">
               <img src={logoUrl} alt="" className="h-9 w-9 shrink-0 object-contain" />
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-plum">{schoolName}</p>
-                <p className="mt-1 text-xs text-slate-500">{tagline}</p>
+              <div>
+                <p className="text-sm font-black text-plum">{schoolName}</p>
+                <p className="text-xs text-slate-500">{tagline}</p>
               </div>
             </div>
-
-            <div className="grid w-full gap-5 text-xs text-slate-500 sm:w-auto sm:grid-cols-2 sm:gap-10 sm:text-left">
-              <div className="mx-auto max-w-xs sm:mx-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                  Visit
-                </p>
-                <p className="mt-1 leading-relaxed">
-                  {school?.address ??
-                    'Harmony Gold Estate, Opp. Olonde Estate, Ologuneru, Ibadan, Oyo State.'}
-                </p>
-              </div>
-              <div className="mx-auto max-w-xs sm:mx-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                  Contact
-                </p>
-                <p className="mt-1 leading-relaxed">
-                  09055705575, 08035233432, 08119991614
-                </p>
-                <p className="mt-1 break-all">
-                  {school?.email ?? 'info@cbtmasterpanel.com'}
-                </p>
-              </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold text-slate-600">
+              <Link to="/exam?demo=1" className="hover:text-plum">Demo CBT</Link>
+              <Link to="/practice" className="hover:text-plum">Practice PIN</Link>
+              <Link to="/results" className="hover:text-plum">Results</Link>
+              <Link to="/progress" className="hover:text-plum">Application status</Link>
+              <Link to="/login" className="hover:text-plum">Staff sign in</Link>
             </div>
           </div>
-
-          <div className="mt-6 space-y-1 border-t border-slate-100 pt-4 text-center text-[11px] text-slate-400">
-            <p>Admissions portal</p>
-            <p>© {new Date().getFullYear()} {schoolName}.</p>
-            <p>All rights reserved.</p>
-          </div>
+          <p className="mt-8 border-t border-slate-100 pt-5 text-center text-xs text-slate-400">
+            Payments are processed securely by Paystack. Candidate results require your examination
+            number and date of birth.
+          </p>
         </div>
       </footer>
     </div>
