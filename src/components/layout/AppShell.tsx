@@ -370,7 +370,7 @@ export function AppShell() {
         </main>
       </div>
 
-      <MobileBottomNav tabs={mobileTabs} onMore={() => setSidebarOpen(true)} />
+      {role && <MobileBottomNav tabs={mobileTabs} onMore={() => setSidebarOpen(true)} />}
     </div>
   );
 }

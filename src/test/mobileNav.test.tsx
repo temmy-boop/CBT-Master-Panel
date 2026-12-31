@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { UserRole } from '@/types/database';
 
 const state = vi.hoisted(() => ({
-  role: 'APPLICANT' as UserRole,
+  role: 'APPLICANT' as UserRole | null,
   jobApps: [] as unknown[],
 }));
 
@@ -15,8 +15,10 @@ vi.mock('@/auth/context', () => ({
 
 vi.mock('@/auth/useProfile', () => ({
   useProfile: () => ({
-    isLoading: false,
-    data: { id: 'user-1', full_name: 'Test Learner', role: state.role, is_active: true },
+    isLoading: state.role === null,
+    data: state.role
+      ? { id: 'user-1', full_name: 'Test Learner', role: state.role, is_active: true }
+      : null,
   }),
 }));
 
@@ -102,6 +104,12 @@ describe('Mobile navigation', () => {
     const drawer = screen.getAllByRole('navigation')[0]!;
     expect(within(drawer).getByRole('link', { name: 'Learning centre' })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Close menu' }).length).toBeGreaterThan(0);
+  });
+
+  it('does not flash candidate tabs before the profile role resolves', () => {
+    state.role = null;
+    renderShell(<AppShell />, '/admin');
+    expect(screen.queryByTestId('mobile-bottom-nav')).toBeNull();
   });
 
   it('adapts AppShell bottom tabs to staff and super-admin roles', async () => {
