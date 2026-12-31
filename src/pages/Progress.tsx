@@ -45,7 +45,7 @@ export default function Progress() {
   if (apps.isLoading) {
     return (
       <div className="flex items-center gap-3 text-sm text-slate-500">
-        <Spinner /> Loading your applications…
+        <Spinner /> Loading your applications...
       </div>
     );
   }
@@ -90,13 +90,13 @@ export default function Progress() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-                  {app.proposed_class} · {app.application_no}
+                  {app.proposed_class} - {app.application_no}
                 </p>
                 <h2 className="mt-1 text-lg font-black text-slate-900">
                   {app.surname} {app.first_name}
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  Examination number: <span className="font-mono font-bold">{app.exam_no ?? '—'}</span>
+                  Examination number: <span className="font-mono font-bold">{app.exam_no ?? '-'}</span>
                 </p>
               </div>
               <Badge tone={rejected ? 'amber' : app.status === 'ADMITTED' ? 'green' : 'blue'}>

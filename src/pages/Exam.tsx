@@ -159,7 +159,7 @@ export default function Exam() {
   if (exams.isLoading && !demoMode) {
     return (
       <div className="flex items-center gap-3 text-sm text-slate-500">
-        <Spinner /> Loading examinations…
+        <Spinner /> Loading examinations...
       </div>
     );
   }
@@ -263,7 +263,7 @@ export default function Exam() {
               {isDemoRun && <Badge tone="amber">Demo practice</Badge>}
               <h1 className="text-lg font-black text-slate-900">{running.title}</h1>
             </div>
-            <p className="text-xs text-slate-400">{running.subject ?? '—'} · {answered}/{total} answered</p>
+            <p className="text-xs text-slate-400">{running.subject ?? '-'} - {answered}/{total} answered</p>
           </div>
           <span className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold ${secondsLeft < 60 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}`}>
             <Clock className="h-4 w-4" /> {clock(secondsLeft)}
@@ -364,7 +364,7 @@ export default function Exam() {
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${accent.pill}`}>{exam.kind}</span>
                 </div>
                 <p className="mt-3 text-sm font-bold leading-snug text-slate-900">{exam.title}</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{exam.subject} · {exam.questions.length} qs · {exam.duration} min</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{exam.subject} - {exam.questions.length} qs - {exam.duration} min</p>
               </div>
               <Button
                 variant="secondary"
@@ -418,7 +418,7 @@ export default function Exam() {
               <div>
                 <p className="text-sm font-bold text-slate-900">{exam.title}</p>
                 <p className="text-xs text-slate-400">
-                  {exam.job_title ? `${exam.job_title} · ` : exam.class_level ? `${exam.class_level} · ` : ''}{exam.subject ?? '—'} · {exam.questions} questions · {exam.duration} minutes
+                  {exam.job_title ? `${exam.job_title} - ` : exam.class_level ? `${exam.class_level} - ` : ''}{exam.subject ?? '-'} - {exam.questions} questions - {exam.duration} minutes
                 </p>
               </div>
               {exam.attempt?.status === 'SUBMITTED' ? (

@@ -52,6 +52,7 @@ interface RunQuestion {
 
 interface ActiveTest {
   attempt_id: string;
+  exam_id?: string;
   title: string;
   subject: string | null;
   category?: string;
@@ -85,6 +86,12 @@ export default function ReadCbtTest() {
   const [index, setIndex] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [result, setResult] = useState<TestResult | null>(null);
+  const [resultMeta, setResultMeta] = useState<{
+    examId: string;
+    category?: string;
+    year?: number | null;
+    subject?: string | null;
+  } | null>(null);
   const [yearByCategory, setYearByCategory] = useState<Record<string, number>>({});
   const autoSubmitted = useRef(false);
 
@@ -150,11 +157,12 @@ export default function ReadCbtTest() {
       if (rpcError) throw rpcError;
       return data as ActiveTest;
     },
-    onSuccess: (data) => {
+    onSuccess: (data, examId) => {
       setError(null);
       autoSubmitted.current = false;
       setResult(null);
-      setActive(data);
+      setResultMeta(null);
+      setActive({ ...data, exam_id: data.exam_id ?? examId });
       const initial = data.answers ?? {};
       setAnswers(initial);
       answersRef.current = initial;
@@ -180,6 +188,16 @@ export default function ReadCbtTest() {
       return data as TestResult;
     },
     onSuccess: (data) => {
+      setResultMeta(
+        active
+          ? {
+              examId: active.exam_id ?? '',
+              category: active.category,
+              year: active.year ?? null,
+              subject: active.subject ?? null,
+            }
+          : null,
+      );
       setResult(data);
       setActive(null);
       queryClient.invalidateQueries({ queryKey: ['practice-tests'] });
@@ -220,22 +238,55 @@ export default function ReadCbtTest() {
     setError(null);
     setActive(null);
     setResult(null);
+    setResultMeta(null);
   }
 
   if (result) {
+    const test =
+      tests.data?.find((item) => item.id === resultMeta?.examId) ??
+      tests.data?.find((item) => item.title === result.title);
+    const percent = result.total > 0 ? Math.round((result.score / result.total) * 100) : 0;
+    const pass = percent >= 50;
+
     return (
-      <div className="mx-auto max-w-lg space-y-4">
+      <div className="mx-auto max-w-2xl space-y-4">
         <Card className="space-y-4 text-center">
-          <Badge tone="green"><Trophy className="mr-1 inline h-3 w-3" /> Submitted</Badge>
+          <Badge tone={pass ? 'green' : 'amber'}>
+            <Trophy className="mr-1 inline h-3 w-3" /> {pass ? 'Passed' : 'Keep practicing'}
+          </Badge>
           <h1 className="text-xl font-black text-slate-900">Practice test completed</h1>
           <p className="text-sm text-slate-500">{result.title}</p>
           <p className="text-5xl font-black text-plum">
             {result.score}
             <span className="text-xl text-slate-400"> / {result.total}</span>
           </p>
+          <p className="text-sm font-bold text-slate-700">{percent}%</p>
           <p className="text-sm text-slate-500">Your score has been saved to your practice record.</p>
+
+          <div className="grid gap-3 text-left sm:grid-cols-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Category</p>
+              <p className="mt-1 text-sm font-bold text-slate-900">
+                {categoryLabel(resultMeta?.category ?? test?.category ?? 'PRACTICE')}
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Year / Subject</p>
+              <p className="mt-1 text-sm font-bold text-slate-900">
+                {resultMeta?.year ? yearLabel(resultMeta.year) : test?.year ? yearLabel(test.year) : 'No year'}
+                {(resultMeta?.subject ?? test?.subject) ? ` - ${resultMeta?.subject ?? test?.subject}` : ''}
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Your record</p>
+              <p className="mt-1 text-sm font-bold text-slate-900">
+                Attempts: {test?.attempts ?? 0} - Best: {test?.best_score ?? result.score}/{result.total}
+              </p>
+            </div>
+          </div>
+
           <div className="flex flex-col justify-center gap-2 sm:flex-row">
-            <Button onClick={() => { setResult(null); queryClient.invalidateQueries({ queryKey: ['practice-tests'] }); }}>
+            <Button onClick={() => { setResult(null); setResultMeta(null); queryClient.invalidateQueries({ queryKey: ['practice-tests'] }); }}>
               Back to tests
             </Button>
             <Link
@@ -264,9 +315,9 @@ export default function ReadCbtTest() {
               <h1 className="text-lg font-black text-slate-900">{active.title}</h1>
             </div>
             <p className="text-xs text-slate-400">
-              {active.category ? `${categoryLabel(active.category)} · ` : ''}
-              {active.year ? `${active.year} · ` : ''}
-              {active.subject ?? '—'} · {answered}/{total} answered
+              {active.category ? `${categoryLabel(active.category)} - ` : ''}
+              {active.year ? `${active.year} - ` : ''}
+              {active.subject ?? '-'} - {answered}/{total} answered
             </p>
           </div>
           <span className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold ${secondsLeft < 60 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}`}>
@@ -371,7 +422,7 @@ export default function ReadCbtTest() {
     if (token && access.isLoading) {
       return (
         <div className="flex items-center gap-3 text-sm text-slate-500">
-          <Spinner /> Checking your PIN/token…
+          <Spinner /> Checking your PIN/token...
         </div>
       );
     }
@@ -423,7 +474,7 @@ export default function ReadCbtTest() {
   if (tests.isLoading) {
     return (
       <div className="flex items-center gap-3 text-sm text-slate-500">
-        <Spinner /> Loading your practice tests…
+        <Spinner /> Loading your practice tests...
       </div>
     );
   }
@@ -505,8 +556,8 @@ export default function ReadCbtTest() {
                       </div>
                       <p className="mt-2 text-sm font-black text-slate-900">{test.title}</p>
                       <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                        {test.questions} questions · {test.duration} minutes
-                        {test.class_level ? ` · ${test.class_level}` : ''}
+                        {test.questions} questions - {test.duration} minutes
+                        {test.class_level ? ` - ${test.class_level}` : ''}
                       </p>
                       {test.attempts ? (
                         <p className="mt-1 text-xs font-semibold text-plum">Attempted {test.attempts} time(s)</p>
