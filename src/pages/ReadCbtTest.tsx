@@ -11,6 +11,7 @@ import {
   KeyRound,
   LockKeyhole,
   PlayCircle,
+  Search,
   Send,
   ShieldCheck,
   Trophy,
@@ -93,6 +94,7 @@ export default function ReadCbtTest() {
     subject?: string | null;
   } | null>(null);
   const [yearByCategory, setYearByCategory] = useState<Record<string, number>>({});
+  const [search, setSearch] = useState('');
   const autoSubmitted = useRef(false);
 
   const access = useQuery({
@@ -146,7 +148,32 @@ export default function ReadCbtTest() {
     },
   });
 
-  const testGroups = useMemo(() => groupByCategoryAndYear(tests.data ?? []), [tests.data]);
+  const filteredTests = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const all = tests.data ?? [];
+    if (!query) return all;
+    return all.filter((test) =>
+      [test.title, test.subject, categoryLabel(test.category), test.year ? yearLabel(test.year) : '', test.class_level]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(query)),
+    );
+  }, [tests.data, search]);
+
+  const testGroups = useMemo(() => groupByCategoryAndYear(filteredTests), [filteredTests]);
+
+  const summary = useMemo(() => {
+    const all = tests.data ?? [];
+    const attempted = all.filter((test) => (test.attempts ?? 0) > 0);
+    const bestResults = all
+      .filter((test) => test.best_score !== null && test.questions > 0)
+      .map((test) => Math.round(((test.best_score ?? 0) / test.questions) * 100));
+    return {
+      papers: all.length,
+      categories: groupByCategoryAndYear(all).length,
+      attempted: attempted.length,
+      bestPercent: bestResults.length ? Math.max(...bestResults) : null,
+    };
+  }, [tests.data]);
 
   const start = useMutation({
     mutationFn: async (examId: string) => {
@@ -502,7 +529,47 @@ export default function ReadCbtTest() {
 
       {error && <Alert tone="error">{error}</Alert>}
 
-      {testGroups.length === 0 ? (
+      {summary.papers > 0 && (
+        <div className="grid gap-3 sm:grid-cols-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-3">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Published papers</p>
+            <p className="mt-1 text-lg font-black text-slate-900">{summary.papers}</p>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-3">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Categories</p>
+            <p className="mt-1 text-lg font-black text-slate-900">{summary.categories}</p>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-3">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Attempted</p>
+            <p className="mt-1 text-lg font-black text-slate-900">{summary.attempted}</p>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-3">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Best score</p>
+            <p className="mt-1 text-lg font-black text-plum">
+              {summary.bestPercent === null ? '-' : `${summary.bestPercent}%`}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {summary.papers > 0 && (
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search papers by title, subject, category or year"
+            aria-label="Search practice papers"
+            className="pl-9"
+          />
+        </div>
+      )}
+
+      {filteredTests.length === 0 && summary.papers > 0 ? (
+        <Alert tone="warning" title="No matching papers">
+          Try a different search term, or clear the search box to see all published papers.
+        </Alert>
+      ) : testGroups.length === 0 ? (
         <Alert tone="warning" title="No practice tests published yet">
           New past-question papers are being prepared. Please check back shortly.
         </Alert>
@@ -550,8 +617,12 @@ export default function ReadCbtTest() {
                     <div key={test.id} className="rounded-xl border border-slate-200 bg-slate-100 p-3 dark:border-slate-700 dark:bg-slate-800">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <Badge tone="blue">{test.subject ?? 'CBT practice'}</Badge>
-                        {test.best_score !== null && (
-                          <Badge tone="green">Best {test.best_score}/{test.questions}</Badge>
+                        {test.best_score !== null && test.questions > 0 ? (
+                          <Badge tone={Math.round((test.best_score / test.questions) * 100) >= 50 ? 'green' : 'amber'}>
+                            Best {test.best_score}/{test.questions}
+                          </Badge>
+                        ) : (
+                          <Badge tone="slate">Not attempted</Badge>
                         )}
                       </div>
                       <p className="mt-2 text-sm font-black text-slate-900">{test.title}</p>
@@ -560,8 +631,15 @@ export default function ReadCbtTest() {
                         {test.class_level ? ` - ${test.class_level}` : ''}
                       </p>
                       {test.attempts ? (
-                        <p className="mt-1 text-xs font-semibold text-plum">Attempted {test.attempts} time(s)</p>
-                      ) : null}
+                        <p className="mt-1 text-xs font-semibold text-plum">
+                          Attempted {test.attempts} time{test.attempts === 1 ? '' : 's'}
+                          {test.best_score !== null && test.questions > 0
+                            ? ` - best ${Math.round((test.best_score / test.questions) * 100)}%`
+                            : ''}
+                        </p>
+                      ) : (
+                        <p className="mt-1 text-xs text-slate-500">Start this paper when you are ready.</p>
+                      )}
                       <Button
                         className="mt-3 w-full"
                         loading={start.isPending}
