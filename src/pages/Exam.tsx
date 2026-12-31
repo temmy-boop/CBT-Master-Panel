@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, Clock, FlaskConical, GraduationCap, LockKeyhole, PlayCircle, Send, Sparkles } from 'lucide-react';
+import { BookOpen, Bookmark, BookmarkCheck, Clock, FlaskConical, GraduationCap, LockKeyhole, PlayCircle, Send, Sparkles } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { readPracticeToken } from '@/lib/practiceToken';
-import { recordDemoAttempt } from '@/lib/studyStore';
+import { isBookmarked, recordDemoAttempt, toggleBookmark } from '@/lib/studyStore';
 import { categoryAccent, categoryIconName } from '@/lib/examCatalog';
 import { Alert, Badge, Button, Card, Spinner } from '@/components/ui';
 import { DEMO_EXAMS, type DemoExam } from '@/data/demoExams';
@@ -43,6 +43,7 @@ export default function Exam() {
   const [active, setActive] = useState<ActiveExam | null>(null);
   const [demoRun, setDemoRun] = useState<DemoRun | null>(null);
   const [demoReview, setDemoReview] = useState<{ exam: DemoExam; answers: Record<string, string> } | null>(null);
+  const [, forceBookmarkRefresh] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const answersRef = useRef<Record<string, string>>({});
   const [result, setResult] = useState<{ score: number; total: number; demo?: boolean; title?: string } | null>(null);
@@ -262,6 +263,30 @@ export default function Exam() {
                         );
                       })}
                     </div>
+                    {(!isCorrect || chosen === undefined) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          toggleBookmark({
+                            examId: demoReview.exam.id,
+                            questionId: question.id,
+                            text: question.text,
+                            options: question.options,
+                            correctOption: question.answer,
+                            category: DEMO_CATEGORY_BY_KIND[demoReview.exam.kind] ?? 'GENERIC',
+                            subject: demoReview.exam.subject,
+                          });
+                          forceBookmarkRefresh((v) => v + 1);
+                        }}
+                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-plum hover:underline"
+                      >
+                        {isBookmarked(demoReview.exam.id, question.id) ? (
+                          <><BookmarkCheck className="h-3.5 w-3.5" /> Saved for revision</>
+                        ) : (
+                          <><Bookmark className="h-3.5 w-3.5" /> Save for revision</>
+                        )}
+                      </button>
+                    )}
                   </div>
                 );
               })}

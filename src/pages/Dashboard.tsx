@@ -2,6 +2,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
+  BookOpen,
   CalendarClock,
   CheckCircle2,
   ClipboardCheck,
@@ -303,6 +304,13 @@ export default function Dashboard() {
       icon: PlayCircle,
       to: '/exam?demo=1',
       cta: 'Start demo',
+    },
+    {
+      title: 'Learning centre',
+      body: 'See your demo history, focus areas, saved revision questions and recommended next papers.',
+      icon: BookOpen,
+      to: '/learning',
+      cta: 'Open learning centre',
     },
     {
       title: hasPracticeToken ? 'Read CBT Test' : 'Real past questions (PIN)',
