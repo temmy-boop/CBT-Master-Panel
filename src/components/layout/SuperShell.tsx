@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Building2,
+  Database,
   ChevronDown,
   Layers,
   LayoutDashboard,
@@ -27,6 +28,7 @@ const NAV_GROUPS: { title?: string; items: { to: string; label: string; icon: ty
     items: [
       { to: '/super/schools', label: 'Schools', icon: Building2, end: false },
       { to: '/super/plans', label: 'Plans', icon: Layers, end: false },
+      { to: '/admin/question-bank', label: 'Question bank', icon: Database, end: true },
     ],
   },
   {

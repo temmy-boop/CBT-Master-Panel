@@ -5,7 +5,7 @@ import { SuperShell } from '@/components/layout/SuperShell';
 import { MaintenanceGate } from '@/components/MaintenanceGate';
 import { RequireAuth, RequireRole } from '@/auth/guards';
 import { useAuth } from '@/auth/context';
-import { ADMIN_ROLES, CANDIDATE_ROLES, STAFF_ROLES } from '@/auth/role';
+import { ADMIN_ROLES, CANDIDATE_ROLES, EXAM_MANAGER_ROLES, STAFF_ROLES } from '@/auth/role';
 import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
 import AuthCallback from '@/pages/AuthCallback';
@@ -30,6 +30,7 @@ import Schools from '@/pages/super/Schools';
 import SuperPlans from '@/pages/super/Plans';
 import SuperSettings from '@/pages/super/Settings';
 import CbtBuilder from '@/pages/admin/CbtBuilder';
+import QuestionBankAdmin from '@/pages/admin/QuestionBankAdmin';
 import Recruitment from '@/pages/admin/Recruitment';
 import Exam from '@/pages/Exam';
 import Subscription from '@/pages/admin/Subscription';
@@ -149,8 +150,16 @@ export default function App() {
         <Route
           path="/admin/cbt"
           element={
-            <RequireRole roles={STAFF_ROLES}>
+            <RequireRole roles={EXAM_MANAGER_ROLES}>
               <CbtBuilder />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/admin/question-bank"
+          element={
+            <RequireRole roles={EXAM_MANAGER_ROLES}>
+              <QuestionBankAdmin />
             </RequireRole>
           }
         />

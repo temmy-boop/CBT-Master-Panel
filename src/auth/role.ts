@@ -52,6 +52,13 @@ export const STAFF_ROLES: readonly UserRole[] = [
   'FINANCE',
 ];
 
+/** Matches the server-side admin_save_exam staff allow-list exactly. */
+export const EXAM_MANAGER_ROLES: readonly UserRole[] = [
+  'SUPER_ADMIN',
+  'ADMIN',
+  'EXAM_OFFICER',
+];
+
 export const ADMIN_ROLES: readonly UserRole[] = ['SUPER_ADMIN', 'ADMIN'];
 
 /** Software owner only. */

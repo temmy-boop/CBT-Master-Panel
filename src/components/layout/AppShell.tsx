@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { useQuery } from '@tanstack/react-query';
 import {
   BookOpen,
+  Database,
   ChevronDown,
   LayoutDashboard,
   LogOut,
@@ -26,7 +27,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/auth/context';
 import { useProfile } from '@/auth/useProfile';
-import { ADMIN_ROLES, CANDIDATE_ROLES, ROLE_LABELS, STAFF_ROLES } from '@/auth/role';
+import { ADMIN_ROLES, CANDIDATE_ROLES, EXAM_MANAGER_ROLES, ROLE_LABELS, STAFF_ROLES } from '@/auth/role';
 import { useSettings } from '@/hooks/usePortal';
 import { Badge, Spinner } from '@/components/ui';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
@@ -64,7 +65,8 @@ const NAV_GROUPS: { title?: string; items: NavItem[] }[] = [
     title: 'Examinations',
     items: [
       { to: '/admin/exams', label: 'Examinations', icon: ClipboardCheck, roles: STAFF_ROLES },
-      { to: '/admin/cbt', label: 'CBT builder', icon: ClipboardCheck, roles: STAFF_ROLES },
+      { to: '/admin/cbt', label: 'CBT builder', icon: ClipboardCheck, roles: EXAM_MANAGER_ROLES },
+      { to: '/admin/question-bank', label: 'Question bank', icon: Database, roles: EXAM_MANAGER_ROLES },
       { to: '/admin/sittings', label: 'Sittings', icon: CalendarDays, roles: STAFF_ROLES },
       { to: '/admin/reports', label: 'Reports', icon: BarChart3, roles: STAFF_ROLES },
     ],
