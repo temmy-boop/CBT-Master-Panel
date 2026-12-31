@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Mail, User } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { env } from '@/lib/env';
+import { useAuth } from '@/auth/context';
 import { Alert, Button, Field, Input, PasswordInput } from '@/components/ui';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { cn } from '@/lib/cn';
@@ -10,10 +11,24 @@ import { cn } from '@/lib/cn';
 type Mode = 'code' | 'password' | 'reset';
 type Step = 'email' | 'code';
 
+async function clearExistingSession(): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) return;
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    // Refresh token may already be expired/revoked; clear local storage anyway
+    // so an old session cannot mask the account being signed in.
+    await supabase.auth.signOut({ scope: 'local' });
+  }
+}
+
 export default function Login() {
+  const { session } = useAuth();
   const [params] = useSearchParams();
   const next = params.get('next');
-  const [mode, setMode] = useState<Mode>('code');
+  const [mode, setMode] = useState<Mode>(() =>
+    next && (next.startsWith('/admin') || next.startsWith('/super')) ? 'password' : 'code',
+  );
 
   // magic link / OTP
   const [step, setStep] = useState<Step>('email');
@@ -41,10 +56,7 @@ export default function Login() {
 
     // Signing in as a different email must not keep an existing (e.g. admin)
     // session alive, otherwise the old session masks the new sign-in.
-    const { data: existing } = await supabase.auth.getSession();
-    if (existing.session) {
-      await supabase.auth.signOut();
-    }
+    await clearExistingSession();
 
     const { error: sendError } = await supabase.auth.signInWithOtp({
       email: email.trim(),
@@ -122,6 +134,8 @@ export default function Login() {
     setBusy(true);
     setError(null);
 
+    await clearExistingSession();
+
     let resolvedEmail = identifier.trim();
 
     if (!resolvedEmail.includes('@')) {
@@ -153,6 +167,16 @@ export default function Login() {
       setBusy(false);
       setError('Incorrect username or password.');
       return;
+    }
+
+    try {
+      if (next && next.startsWith('/') && !next.startsWith('//')) {
+        sessionStorage.setItem('cbt-master:next', next);
+      } else {
+        sessionStorage.removeItem('cbt-master:next');
+      }
+    } catch {
+      /* storage unavailable */
     }
 
     window.location.assign('/auth/callback');
@@ -206,6 +230,23 @@ export default function Login() {
             </button>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            {session?.user?.email && mode !== 'reset' && (
+              <div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900">
+                <span>
+                  Currently signed in as <strong>{session.user.email}</strong>. Signing in below switches account.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void clearExistingSession();
+                  }}
+                  className="shrink-0 font-bold text-plum hover:underline"
+                >
+                  Sign out
+                </button>
+              </div>
+            )}
+
             {error && (
               <div className="mb-4">
                 <Alert tone="error">{error}</Alert>

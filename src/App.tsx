@@ -4,7 +4,6 @@ import { AppShell } from '@/components/layout/AppShell';
 import { SuperShell } from '@/components/layout/SuperShell';
 import { MaintenanceGate } from '@/components/MaintenanceGate';
 import { RequireAuth, RequireRole } from '@/auth/guards';
-import { useAuth } from '@/auth/context';
 import { ADMIN_ROLES, CANDIDATE_ROLES, EXAM_MANAGER_ROLES, STAFF_ROLES } from '@/auth/role';
 import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
@@ -51,17 +50,32 @@ import NotFound from '@/pages/NotFound';
  * /auth/callback. Once the SDK has consumed the token and a session exists,
  * forward the user through the callback so the profile/role routing runs.
  */
+function hasAuthCallbackParams(search: string, hash: string): boolean {
+  const query = new URLSearchParams(search);
+  const hashParams = new URLSearchParams(hash.replace(/^#/, ''));
+  return (
+    query.has('code') ||
+    query.has('token_hash') ||
+    hashParams.has('access_token') ||
+    hashParams.has('token_hash')
+  );
+}
+
 function SessionRedirect() {
-  const { session, loading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (loading || !session) return;
-    if (location.pathname === '/' || location.pathname === '/login') {
-      navigate('/auth/callback', { replace: true });
-    }
-  }, [loading, session, location.pathname, navigate]);
+    if (location.pathname !== '/' && location.pathname !== '/login') return;
+    // Only forward genuine magic-link/OAuth callback URLs. Never bounce /login
+    // just because a session already exists in storage — that traps a signed-in
+    // user in their current account and blocks password sign-in into another.
+    if (!hasAuthCallbackParams(location.search, location.hash)) return;
+    navigate(
+      { pathname: '/auth/callback', search: location.search, hash: location.hash },
+      { replace: true },
+    );
+  }, [location.pathname, location.search, location.hash, navigate]);
 
   return null;
 }
