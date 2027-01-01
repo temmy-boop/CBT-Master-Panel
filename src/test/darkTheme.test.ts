@@ -7,6 +7,7 @@ const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
 describe('Dark mode contrast remaps', () => {
   it('keeps light-mode muted labels and electric eyebrows at WCAG AA contrast', () => {
     expect(css).toContain('.text-slate-400 { color: #64748b; }');
+    expect(css).toContain('.text-slate-500 { color: #475569; }');
     expect(css).toContain('.text-electric { color: #075fd6; }');
   });
 
@@ -36,6 +37,13 @@ describe('Dark mode contrast remaps', () => {
     expect(css).toContain('.dark .from-white {');
     expect(css).toContain('.dark .to-amber-50\\/40');
     expect(css).toContain('.dark .to-white');
+  });
+
+  it('keeps sky role badges and pale slate pills legible in both modes', () => {
+    expect(css).toContain('.dark .bg-sky-100');
+    expect(css).toContain('.dark .text-sky-700');
+    expect(css).toContain('.dark .bg-sky-50');
+    expect(css).toContain('.dark .border-sky-200');
   });
 
   it('keeps gold CTA labels and white-card navy text readable in dark mode', () => {

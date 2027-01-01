@@ -27,6 +27,7 @@
    (slate-400 was 2.56:1 on white; electric was 4.4:1 on slate-50).
    The dark remaps below keep brighter tokens on navy surfaces. */
 .text-slate-400 { color: #64748b; }
+.text-slate-500 { color: #475569; }
 .text-electric { color: #075fd6; }
 
 /* ─── Dark theme ───────────────────────────────────────────────────────────
@@ -122,12 +123,17 @@
 .dark .bg-amber-50 { background-color: rgb(120 53 15 / 0.35) !important; }
 .dark .bg-blue-50 { background-color: rgb(30 58 138 / 0.35) !important; }
 .dark .bg-rose-50 { background-color: rgb(136 19 55 / 0.35) !important; }
+.dark .bg-sky-50 { background-color: rgb(12 74 110 / 0.35) !important; }
 
 /* Badges and chips use the stronger 100-level tints. */
 .dark .bg-emerald-100 { background-color: rgb(6 78 59 / 0.5) !important; }
 .dark .bg-amber-100 { background-color: rgb(120 53 15 / 0.5) !important; }
 .dark .bg-blue-100 { background-color: rgb(30 58 138 / 0.5) !important; }
 .dark .bg-rose-100 { background-color: rgb(136 19 55 / 0.5) !important; }
+.dark .bg-sky-100 { background-color: rgb(12 74 110 / 0.5) !important; }
+.dark .border-sky-200 { border-color: rgb(56 189 248 / 0.45) !important; }
+.dark .text-sky-900,
+.dark .text-sky-700 { color: #bae6fd !important; }
 
 /* Keep status text legible on those tinted surfaces, including data-dependent
    feedback and checklist states that only appear after a session or action. */
