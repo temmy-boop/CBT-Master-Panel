@@ -29,6 +29,15 @@ describe('Dark mode contrast remaps', () => {
     expect(css).toContain('.dark .text-blue-600 { color: #93c5fd !important; }');
   });
 
+  it('remaps pale translucent sub-cards and gradient stops so night-mode text is not hidden', () => {
+    expect(css).toContain('.dark .bg-slate-50\\/70');
+    expect(css).toContain('.dark .bg-emerald-50\\/60');
+    expect(css).toContain('.dark .bg-lilac,');
+    expect(css).toContain('.dark .from-white {');
+    expect(css).toContain('.dark .to-amber-50\\/40');
+    expect(css).toContain('.dark .to-white');
+  });
+
   it('keeps gold CTA labels and white-card navy text readable in dark mode', () => {
     expect(css).toContain('.dark .bg-gold,');
     expect(css).toContain('color: #0A1F5C !important;');

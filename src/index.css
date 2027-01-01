@@ -46,7 +46,32 @@
 .dark .bg-white\/85 { background-color: rgb(15 23 42 / 0.9) !important; }
 .dark .bg-white\/80 { background-color: rgb(15 23 42 / 0.82) !important; }
 .dark .bg-slate-50\/80 { background-color: rgb(30 41 59 / 0.7) !important; }
+.dark .bg-slate-50\/70 { background-color: rgb(30 41 59 / 0.7) !important; }
+.dark .bg-slate-50\/60 { background-color: rgb(30 41 59 / 0.6) !important; }
 .dark .bg-slate-950\/90 { background-color: rgb(2 6 23 / 0.92) !important; }
+.dark .bg-slate-950\/95 { background-color: rgb(2 6 23 / 0.95) !important; }
+
+/* Light tinted sub-cards and qbank selection surfaces must also go dark,
+   otherwise white/blue night-mode labels vanish into the pale background. */
+.dark .bg-emerald-50\/60 { background-color: rgb(6 78 59 / 0.45) !important; }
+.dark .bg-emerald-50\/70 { background-color: rgb(6 78 59 / 0.55) !important; }
+.dark .bg-amber-50\/60 { background-color: rgb(120 53 15 / 0.45) !important; }
+.dark .bg-amber-50\/70 { background-color: rgb(120 53 15 / 0.55) !important; }
+.dark .bg-rose-50\/30 { background-color: rgb(136 19 55 / 0.35) !important; }
+.dark .bg-lilac,
+.dark .bg-lilac\/30,
+.dark .bg-lilac\/50,
+.dark .bg-lilac\/60 { background-color: rgb(16 36 95 / 0.55) !important; }
+
+/* Light gradient cards (Study streak, featured dashboard cards) keep their
+   white stops in dark mode unless the gradient variables are remapped too. */
+.dark .from-white {
+  --tw-gradient-from: #0f172a var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(15 23 42 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+.dark .to-white { --tw-gradient-to: #0f172a var(--tw-gradient-to-position); }
+.dark .to-amber-50\/40 { --tw-gradient-to: rgb(120 53 15 / 0.35) var(--tw-gradient-to-position); }
 
 .dark .text-slate-900,
 .dark .text-slate-800 { color: #f8fafc !important; }
