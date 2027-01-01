@@ -1,7 +1,7 @@
 ﻿import { useQuery } from '@tanstack/react-query';
-import { CreditCard, Flag, RefreshCw, ShieldCheck } from 'lucide-react';
+import { RefreshCw, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { Alert, Badge, Button, Card, Spinner } from '@/components/ui';
+import { Alert, Badge, Button, Card, Collapsible, Spinner } from '@/components/ui';
 
 type Readiness = {
   stage1_reference_tenancy: boolean;
@@ -287,164 +287,146 @@ export default function MigrationStatus() {
         )}
       </Card>
 
-      <Card className="overflow-hidden p-0">
-        <div className="border-b border-slate-100 px-4 py-3">
-          <h2 className="font-bold text-slate-800">Reconciliations</h2>
-        </div>
+      <Collapsible
+        title={`Reconciliations (${status.data?.reconciliations ? status.data.reconciliations.length : '—'})`}
+        subtitle="Migration ledger reconciliation rows (read-only)"
+        defaultOpen={false}
+      >
         {status.isLoading ? (
-          <div className="flex items-center gap-3 p-4 text-sm text-slate-500"><Spinner /> Loading...</div>
+          <div className="flex items-center gap-3 text-sm text-slate-500"><Spinner /> Loading...</div>
+        ) : coreNotDeployed ? (
+          <p className="text-sm text-slate-500">Restricted / Not exposed by DB (Stage 1 status RPC not deployed).</p>
         ) : (status.data?.reconciliations?.length ?? 0) === 0 ? (
-          <p className="p-4 text-sm text-slate-500">No reconciliation rows yet.</p>
+          <p className="text-sm text-slate-500">No reconciliation rows yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
-                <tr>
-                  <th className="px-4 py-3 font-bold">Migration</th>
-                  <th className="px-4 py-3 font-bold">Source to destination</th>
-                  <th className="px-4 py-3 font-bold">Expected</th>
-                  <th className="px-4 py-3 font-bold">Actual</th>
-                  <th className="px-4 py-3 font-bold">Failed</th>
-                  <th className="px-4 py-3 font-bold">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {status.data?.reconciliations.map((row) => (
-                  <tr key={row.id}>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600">{row.migration_id}</td>
-                    <td className="px-4 py-3 text-slate-700">{row.source_table} to {row.destination_table}</td>
-                    <td className="px-4 py-3">{row.expected_count}</td>
-                    <td className="px-4 py-3">{row.actual_count}</td>
-                    <td className="px-4 py-3">{row.failed_count}</td>
-                    <td className="px-4 py-3">
-                      <Badge tone={tone(row.status)}>{row.status}</Badge>
-                      {row.error_summary && <p className="mt-1 text-[11px] text-rose-500">{row.error_summary}</p>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div data-testid="migration-reconciliations-card-grid" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {status.data?.reconciliations.map((row) => (
+              <article key={row.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-xs font-semibold text-slate-600">{row.migration_id}</p>
+                    <p className="mt-1 text-sm font-bold text-slate-900">{row.source_table} to {row.destination_table}</p>
+                  </div>
+                  <Badge tone={tone(row.status)}>{row.status}</Badge>
+                </div>
+                <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
+                  <div>
+                    <dt className="font-semibold text-slate-400">Expected</dt>
+                    <dd className="mt-0.5 font-bold text-slate-800">{row.expected_count}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-slate-400">Actual</dt>
+                    <dd className="mt-0.5 font-bold text-slate-800">{row.actual_count}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-slate-400">Failed</dt>
+                    <dd className="mt-0.5 font-bold text-slate-800">{row.failed_count}</dd>
+                  </div>
+                </dl>
+                {row.error_summary && <p className="mt-3 text-[11px] text-rose-500">{row.error_summary}</p>}
+              </article>
+            ))}
           </div>
         )}
-      </Card>
+      </Collapsible>
 
-      <Card className="overflow-hidden p-0">
-        <div className="border-b border-slate-100 px-4 py-3">
-          <h2 className="font-bold text-slate-800">Recent migration records</h2>
-        </div>
+      <Collapsible
+        title={`Recent migration records (${status.data?.recent_records ? status.data.recent_records.length : '—'})`}
+        subtitle="Recent ledger rows (read-only)"
+        defaultOpen={false}
+      >
         {status.isLoading ? (
-          <div className="flex items-center gap-3 p-4 text-sm text-slate-500"><Spinner /> Loading...</div>
+          <div className="flex items-center gap-3 text-sm text-slate-500"><Spinner /> Loading...</div>
+        ) : coreNotDeployed ? (
+          <p className="text-sm text-slate-500">Restricted / Not exposed by DB (Stage 1 status RPC not deployed).</p>
         ) : (status.data?.recent_records?.length ?? 0) === 0 ? (
-          <p className="p-4 text-sm text-slate-500">No migration records yet.</p>
+          <p className="text-sm text-slate-500">No migration records yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
-                <tr>
-                  <th className="px-4 py-3 font-bold">When</th>
-                  <th className="px-4 py-3 font-bold">Migration</th>
-                  <th className="px-4 py-3 font-bold">Source</th>
-                  <th className="px-4 py-3 font-bold">Destination</th>
-                  <th className="px-4 py-3 font-bold">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {status.data?.recent_records.map((row) => (
-                  <tr key={row.id}>
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-500">{new Date(row.created_at).toLocaleString()}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600">{row.migration_id}</td>
-                    <td className="px-4 py-3 text-slate-700">{row.source_table}:{row.source_id}</td>
-                    <td className="px-4 py-3 text-slate-700">{row.destination_table}</td>
-                    <td className="px-4 py-3">
-                      <Badge tone={tone(row.status)}>{row.status}</Badge>
-                      {row.error && <p className="mt-1 text-[11px] text-rose-500">{row.error}</p>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div data-testid="migration-records-card-grid" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {status.data?.recent_records.map((row) => (
+              <article key={row.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs text-slate-400">{new Date(row.created_at).toLocaleString()}</p>
+                    <p className="mt-1 truncate font-mono text-xs font-semibold text-slate-600">{row.migration_id}</p>
+                  </div>
+                  <Badge tone={tone(row.status)}>{row.status}</Badge>
+                </div>
+                <dl className="mt-3 space-y-1 text-xs">
+                  <div><dt className="inline font-semibold text-slate-400">Source: </dt><dd className="inline text-slate-700">{row.source_table}:{row.source_id}</dd></div>
+                  <div><dt className="inline font-semibold text-slate-400">Destination: </dt><dd className="inline text-slate-700">{row.destination_table}</dd></div>
+                </dl>
+                {row.error && <p className="mt-3 text-[11px] text-rose-500">{row.error}</p>}
+              </article>
+            ))}
           </div>
         )}
-      </Card>
+      </Collapsible>
 
-      <Card className="overflow-hidden p-0">
-        <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
-          <Flag className="h-4 w-4 text-plum" />
-          <h2 className="font-bold text-slate-800">Stage 1 feature flags</h2>
-        </div>
+      <Collapsible
+        title={`Stage 1 feature flags (${flagRows.length})`}
+        subtitle="Prepared/readiness flags (read-only)"
+        defaultOpen={false}
+      >
         {readiness.isLoading ? (
-          <div className="flex items-center gap-3 p-4 text-sm text-slate-500"><Spinner /> Loading...</div>
+          <div className="flex items-center gap-3 text-sm text-slate-500"><Spinner /> Loading...</div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
-                <tr>
-                  <th className="px-4 py-3 font-bold">Flag</th>
-                  <th className="px-4 py-3 font-bold">State</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {flagRows.map((row) => (
-                  <tr key={row.name}>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600">{row.name}</td>
-                    <td className="px-4 py-3">
-                      {row.enabled === true ? (
-                        <Badge tone="green">ENABLED</Badge>
-                      ) : row.enabled === false ? (
-                        <Badge tone="slate">DISABLED</Badge>
-                      ) : (
-                        <Badge tone={row.planned ? 'blue' : 'slate'}>
-                          {row.planned ? 'PLANNED / NOT DEPLOYED' : 'NOT DEPLOYED'}
-                        </Badge>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div data-testid="migration-flags-card-grid" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {flagRows.map((row) => (
+              <div key={row.name} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p className="font-mono text-xs font-semibold text-slate-600">{row.name}</p>
+                <div className="mt-2">
+                  {row.enabled === true ? (
+                    <Badge tone="green">ENABLED</Badge>
+                  ) : row.enabled === false ? (
+                    <Badge tone="slate">DISABLED</Badge>
+                  ) : (
+                    <Badge tone={row.planned ? 'blue' : 'slate'}>
+                      {row.planned ? 'PLANNED / NOT DEPLOYED' : 'NOT DEPLOYED'}
+                    </Badge>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
         )}
-      </Card>
+      </Collapsible>
 
-      <Card className="overflow-hidden p-0">
-        <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
-          <CreditCard className="h-4 w-4 text-plum" />
-          <h2 className="font-bold text-slate-800">Entitlement summary</h2>
-        </div>
+      <Collapsible
+        title={`Entitlement summary (${entitlementSummary.data ? entitlementSummary.data.length : '—'})`}
+        subtitle="Entitlement ledger summary (read-only)"
+        defaultOpen={false}
+      >
         {coreNotDeployed ? (
-          <p className="p-4 text-sm text-slate-500">Stage 1 entitlement RPCs are not deployed.</p>
+          <p className="text-sm text-slate-500">Restricted / Not exposed by DB (Stage 1 entitlement RPC not deployed).</p>
         ) : entitlementSummary.isLoading ? (
-          <div className="flex items-center gap-3 p-4 text-sm text-slate-500"><Spinner /> Loading...</div>
+          <div className="flex items-center gap-3 text-sm text-slate-500"><Spinner /> Loading...</div>
         ) : (entitlementSummary.data?.length ?? 0) > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
-                <tr>
-                  <th className="px-4 py-3 font-bold">Source</th>
-                  <th className="px-4 py-3 font-bold">Type</th>
-                  <th className="px-4 py-3 font-bold">Status</th>
-                  <th className="px-4 py-3 font-bold">Count</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {entitlementSummary.data?.map((row, index) => (
-                  <tr key={`${row.source_table}-${row.entitlement_type}-${row.status}-${index}`}>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600">{row.source_table}</td>
-                    <td className="px-4 py-3 text-slate-700">{row.entitlement_type}</td>
-                    <td className="px-4 py-3"><Badge tone={tone(row.status)}>{row.status}</Badge></td>
-                    <td className="px-4 py-3 font-bold text-slate-800">{row.count}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div data-testid="migration-entitlements-card-grid" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {entitlementSummary.data?.map((row, index) => (
+              <article key={`${row.source_table}-${row.entitlement_type}-${row.status}-${index}`} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-xs font-semibold text-slate-600">{row.source_table}</p>
+                    <p className="mt-1 text-sm font-bold text-slate-900">{row.entitlement_type}</p>
+                  </div>
+                  <Badge tone={tone(row.status)}>{row.status}</Badge>
+                </div>
+                <p className="mt-3 text-xs font-semibold text-slate-400">Count</p>
+                <p className="text-xl font-black text-slate-800">{row.count}</p>
+              </article>
+            ))}
           </div>
         ) : (
-          <p className="p-4 text-sm text-slate-500">
-            Detailed entitlement RPC not deployed or no rows yet. Total from readiness:{' '}
+          <p className="text-sm text-slate-500">
+            {entitlementSummary.data
+              ? 'No entitlement rows yet.'
+              : 'Restricted / Not exposed by DB (detailed entitlement RPC not deployed).'}{' '}
+            Total from readiness:{' '}
             <span className="font-bold text-slate-700">{readiness.data?.entitlements ?? '-'}</span>.
           </p>
         )}
-      </Card>
+      </Collapsible>
 
       <Card className="overflow-hidden p-0">
         <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
