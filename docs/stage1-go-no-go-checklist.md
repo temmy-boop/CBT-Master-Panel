@@ -19,9 +19,9 @@ Any single `BLOCKED`, `NOT VERIFIED`, or failed check means **NO-GO**. Default s
 
 | ID | Gate | Required evidence | Current status | Decision |
 |---|---|---|---|---|
-| G1 | Recoverable backup / PITR | Dashboard-confirmed restore point; PITR or proven physical backup. WAL-G enabled + `pitr_enabled=false` + `backups=[]` is **not** sufficient. | **PARTIALLY VERIFIED** — `docs/stage0-final-report.md` §2, `docs/backup-evidence-stage0.md`, `docs/backup-options-stage0.md` | **NO-GO** |
-| G2 | Independent backup integrity | 57-file logical export re-read; SHA-256 manifest `CC8360B2…E424` verified. Must be understood as logical, not physical. | **VERIFIED** | Satisfied (evidence only) |
-| G3 | Staging restore | Separate Supabase project restored from verified backup. Management API returned `403 Forbidden`; no Docker/Podman. | **BLOCKED** | **NO-GO** |
+| G1 | Recoverable backup / PITR | Dashboard-confirmed restore point; PITR or proven physical backup. WAL-G enabled + `pitr_enabled=false` + `backups=[]` is **not** sufficient. | **PARTIALLY VERIFIED** — `docs/stage0-final-report.md` §2, `docs/backup-evidence-stage0.md`, `docs/backup-options-stage0.md`; also blocked by expired Supabase PAT (`HTTP 401`). See `docs/stage0-unblock-plan.md`. | **NO-GO** |
+| G2 | Independent backup integrity | Logical export re-read; SHA-256 manifest verified. Must be understood as logical, not physical. | **VERIFIED (refreshed 2027-01-01)** — durable 38-file data-only snapshot at `.stage0-backup/2027-01-01T14-14-22-481Z/` (36 tables, 44 rows), manifest `7C4401C6…0288`; earlier `%TEMP%` 57-file export was removed by temp cleanup (its manifest `CC8360B2…E424` remains documented). | Satisfied (evidence only) |
+| G3 | Staging restore | Separate Supabase project restored from verified backup. Management API returned `403 Forbidden`; no Docker/Podman; stored PATs now return `HTTP 401`. | **BLOCKED** — see `docs/stage0-unblock-plan.md` §3 | **NO-GO** |
 | G4 | Staging smoke test | Full app smoke test on restored staging per `docs/backup-restore-runbook.md`. | **BLOCKED** (depends on G3) | **NO-GO** |
 | G5 | Migration-history parity | Remote app history `[]`; `supabase_migrations.schema_migrations` absent; internal platform histories only. Reconciliation strategy approved. | **NOT VERIFIED** | **NO-GO** |
 | G6 | Schema drift reconciled | 10 missing RPCs, `applications.admission_notice_sent_at`, `message_log_created_idx` documented; additive repair pack prepared. | **VERIFIED (report) / NOT APPLIED** | Ready only with G1–G5 |

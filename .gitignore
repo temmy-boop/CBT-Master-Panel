@@ -22,6 +22,9 @@ npm-debug.log*
 supabase/.branches
 supabase/.temp
 
+# local read-only Stage 0 logical data snapshots (may contain production rows)
+.stage0-backup
+
 # build artefacts
 *.tsbuildinfo
 

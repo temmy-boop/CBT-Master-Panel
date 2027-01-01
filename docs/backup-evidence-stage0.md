@@ -103,6 +103,8 @@ Artifact directory:
 
 These artifacts are local-only and are not committed to the repository.
 
+**2027-01-01 update:** local temp cleanup removed `%TEMP%\opencode\cbt-stage0-full-backup`; the 57 data files are no longer on disk (manifest hash above remains as historical evidence). A fresh, durable read-only logical data-only snapshot was captured via `scripts/stage0-live-snapshot.cjs` to `.stage0-backup/2027-01-01T14-14-22-481Z/` (gitignored): 36 public tables, 44 rows, 38 files, manifest SHA-256 `7C4401C6AC2C3FA5B9B7A780EA759EDE4809A71442DB6303073D9BAAA7800288`, all 38 files re-read and hash-verified. It is still a logical data export, not a physical restore point; see `docs/stage0-unblock-plan.md`.
+
 ---
 
 ## 5) CLI dump attempt
