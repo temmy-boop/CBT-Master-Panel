@@ -203,8 +203,11 @@ describe('SuperAdmin Control Centre (/super)', () => {
     expect(hrefs).toContain('/admin/question-bank?tab=import');
     expect(hrefs).toContain('/super/schools');
     expect(hrefs).toContain('/admin/audit');
-    // Stage 1 readiness is hidden until Stage 0 GO gates pass.
+    // Stage 1 readiness is hidden everywhere until Stage 0 GO gates pass.
     expect(hrefs).not.toContain('/admin/migration');
+    expect(document.querySelector('a[href="/admin/migration"]')).toBeNull();
+    expect(screen.queryByRole('link', { name: /Stage 1 readiness/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Review Stage 1 gates/i })).toBeNull();
 
     // Admission vs practice revenue labels are explicit.
     expect(screen.getByText('Admission PINs sold')).toBeInTheDocument();

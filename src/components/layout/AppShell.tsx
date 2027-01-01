@@ -35,6 +35,7 @@ import { MobileBottomNav, type MobileTab } from '@/components/layout/MobileBotto
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { cn } from '@/lib/cn';
 import type { UserRole } from '@/types/database';
+import { STAGE0_APPROVED } from '@/lib/stage0Gate';
 
 interface NavItem {
   to: string;
@@ -86,7 +87,9 @@ const NAV_GROUPS: { title?: string; items: NavItem[] }[] = [
     title: 'Account',
     items: [
       { to: '/admin/subscription', label: 'Subscription', icon: CreditCard, roles: STAFF_ROLES },
-      { to: '/admin/migration', label: 'Migration status', icon: History, roles: ADMIN_ROLES },
+      ...(STAGE0_APPROVED
+        ? [{ to: '/admin/migration', label: 'Migration status', icon: History, roles: ADMIN_ROLES }]
+        : []),
       { to: '/admin/notifications', label: 'Notifications', icon: MessageSquare, roles: STAFF_ROLES },
       { to: '/admin/audit', label: 'Audit log', icon: History, roles: ADMIN_ROLES },
     ],

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 vi.mock('@/auth/context', () => ({
@@ -14,11 +15,26 @@ vi.mock('@/auth/useProfile', () => ({
 }));
 
 vi.mock('@/lib/supabase', () => ({
-  supabase: { auth: { signOut: vi.fn(async () => ({ error: null })) } },
+  supabase: {
+    rpc: vi.fn(async () => ({ data: [], error: null })),
+    from: () => ({
+      select: () => ({
+        order: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }),
+      }),
+    }),
+    auth: { signOut: vi.fn(async () => ({ error: null })) },
+  },
+}));
+
+vi.mock('@/hooks/usePortal', () => ({
+  useSettings: () => ({ data: { school_name: 'CBT Master Panel' } }),
+  useCurrentSession: () => ({ portal: { data: null }, session: { data: null } }),
+  useSchoolContext: () => ({ data: null }),
 }));
 
 import { STAGE0_APPROVED } from '@/lib/stage0Gate';
 import { SuperShell } from '@/components/layout/SuperShell';
+import { AppShell } from '@/components/layout/AppShell';
 import { buildModuleLauncher } from '@/lib/controlCentreStats';
 
 describe('Stage 0 no-go hides Stage 1 readiness from Super Admin', () => {
@@ -45,5 +61,23 @@ describe('Stage 0 no-go hides Stage 1 readiness from Super Admin', () => {
   it('omits the Stage 1 readiness tool from the Control Centre launcher', () => {
     const tos = buildModuleLauncher('SUPER_ADMIN').map((m) => m.to);
     expect(tos).not.toContain('/admin/migration');
+  });
+
+  it('has no Migration status link in the staff AppShell sidebar', () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { container } = render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={['/admin']}>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route path="/admin" element={<p>Staff page</p>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(screen.getByText('Staff page', { selector: 'p' })).toBeInTheDocument();
+    expect(container.querySelector('a[href="/admin/migration"]')).toBeNull();
+    expect(screen.queryByRole('link', { name: /Migration status/i })).toBeNull();
   });
 });

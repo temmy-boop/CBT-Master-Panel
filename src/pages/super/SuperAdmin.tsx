@@ -36,6 +36,7 @@ import {
   ModuleLauncherGrid,
   RestrictedMetricsGrid,
 } from '@/components/control-centre/ControlCentreParts';
+import { STAGE0_APPROVED } from '@/lib/stage0Gate';
 
 interface Summary {
   applications: number;
@@ -242,12 +243,14 @@ export default function SuperAdmin() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            to="/admin/migration"
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 hover:bg-slate-50"
-          >
-            <Layers className="h-4 w-4" /> Stage 1 readiness
-          </Link>
+          {STAGE0_APPROVED && (
+            <Link
+              to="/admin/migration"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 hover:bg-slate-50"
+            >
+              <Layers className="h-4 w-4" /> Stage 1 readiness
+            </Link>
+          )}
           <Button type="button" variant="secondary" onClick={refreshAll} disabled={isRefreshing}>
             <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} /> Refresh all
           </Button>
@@ -576,9 +579,11 @@ export default function SuperAdmin() {
             <LockKeyhole className="h-4 w-4 text-amber-600" />
             <h2 className="text-lg font-black text-slate-900">Metrics restricted by the current database</h2>
           </div>
-          <Link to="/admin/migration" className="text-xs font-bold text-plum hover:underline">
-            Review Stage 1 gates →
-          </Link>
+          {STAGE0_APPROVED && (
+            <Link to="/admin/migration" className="text-xs font-bold text-plum hover:underline">
+              Review Stage 1 gates →
+            </Link>
+          )}
         </div>
         <p className="text-xs text-slate-500">
           These figures are intentionally <strong>not</strong> displayed as 0 or ₦0. Current RLS policies hide their tables or audit triggers from clients; each card states the exact additive change that unlocks it.
