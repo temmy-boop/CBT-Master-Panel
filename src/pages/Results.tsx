@@ -139,35 +139,26 @@ export default function Results() {
               </span>
             </div>
 
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
-                <tr>
-                  <th className="px-3 py-2 text-left font-bold">Subject</th>
-                  <th className="px-3 py-2 text-right font-bold">Score</th>
-                  <th className="px-3 py-2 text-right font-bold">Out of</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
+            <div className="space-y-3">
+              <div data-testid="results-score-card-grid" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {result.scores.map((row) => (
-                  <tr key={row.subject}>
-                    <td className="px-3 py-2 text-slate-700">{row.subject}</td>
-                    <td className="px-3 py-2 text-right font-bold tabular-nums">{row.score}</td>
-                    <td className="px-3 py-2 text-right tabular-nums text-slate-400">{row.max}</td>
-                  </tr>
+                  <div key={row.subject} className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-400">{row.subject}</p>
+                    <div className="mt-1 flex items-end justify-between gap-3">
+                      <p className="text-2xl font-black tabular-nums text-slate-900">{row.score}</p>
+                      <p className="text-xs font-semibold tabular-nums text-slate-400">/ {row.max}</p>
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-              <tfoot>
-                <tr className="border-t-2 border-slate-200">
-                  <td className="px-3 py-2 font-bold text-slate-900">Total</td>
-                  <td className="px-3 py-2 text-right font-black tabular-nums text-plum">
-                    {result.total ?? '—'}
-                  </td>
-                  <td className="px-3 py-2 text-right text-xs text-slate-400">
-                    cut-off {result.cutoff ?? '—'}
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Total</p>
+                  <p className="text-xl font-black tabular-nums text-plum">{result.total ?? '-'}</p>
+                </div>
+                <p className="text-xs font-semibold text-slate-400">Cut-off {result.cutoff ?? '-'}</p>
+              </div>
+            </div>
 
             <p className="text-xs leading-relaxed text-slate-400">
               This is an unofficial copy. The school&apos;s admission office remains the

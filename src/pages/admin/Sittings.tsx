@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, Plus, Save, Trash2, Users } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useCurrentSession } from '@/hooks/usePortal';
-import { Badge, Button, Card, Field, Input, Spinner } from '@/components/ui';
+import { Badge, Button, Card, Collapsible, Field, Input, Spinner } from '@/components/ui';
 import { Flash } from '@/components/ui/Flash';
 
 interface Sitting {
@@ -185,51 +185,55 @@ export default function Sittings() {
         </div>
       </Card>
 
-      <Card className="p-0">
-        {sittings.data && sittings.data.length > 0 ? (
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
-              <tr>
-                <th className="px-4 py-3 font-bold">Paper</th>
-                <th className="px-4 py-3 font-bold">Centre</th>
-                <th className="px-4 py-3 font-bold">Starts</th>
-                <th className="px-4 py-3 font-bold">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {sittings.data.map((sitting) => (
-                <tr key={sitting.id}>
-                  <td className="px-4 py-3 font-semibold text-slate-900">{sitting.name}</td>
-                  <td className="px-4 py-3 text-slate-600">{sitting.centre ?? '—'}</td>
-                  <td className="px-4 py-3 text-slate-500">
-                    {sitting.starts_at ? new Date(sitting.starts_at).toLocaleString() : '—'}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setSelected(sitting.id)}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-plum hover:underline"
-                      >
-                        <Users className="h-3.5 w-3.5" /> Attendance
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => confirm(`Delete ${sitting.name}?`) && remove.mutate(sitting.id)}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:underline"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" /> Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <Collapsible
+        title={`Sittings (${(sittings.data ?? []).length})`}
+        subtitle="Card view · expand to manage sittings and open attendance"
+        defaultOpen={false}
+      >
+        {(sittings.data ?? []).length === 0 ? (
+          <p className="text-sm text-slate-500">No sittings scheduled yet.</p>
         ) : (
-          <p className="p-6 text-sm text-slate-500">No sittings scheduled yet.</p>
+          <div data-testid="sittings-card-grid" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {(sittings.data ?? []).map((sitting) => (
+              <article key={sitting.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-black text-slate-900">{sitting.name}</p>
+                    <p className="mt-1 text-xs text-slate-500">{sitting.centre ?? 'No centre set'}</p>
+                  </div>
+                  <Badge tone={selected === sitting.id ? 'blue' : 'slate'}>
+                    {selected === sitting.id ? 'Selected' : 'Sitting'}
+                  </Badge>
+                </div>
+
+                <dl className="mt-3 text-xs">
+                  <dt className="font-semibold text-slate-400">Starts</dt>
+                  <dd className="mt-0.5 text-slate-700">
+                    {sitting.starts_at ? new Date(sitting.starts_at).toLocaleString() : '—'}
+                  </dd>
+                </dl>
+
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setSelected(sitting.id)}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-plum hover:underline"
+                  >
+                    <Users className="h-3.5 w-3.5" /> Attendance
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => confirm(`Delete ${sitting.name}?`) && remove.mutate(sitting.id)}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:underline"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Delete
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
         )}
-      </Card>
+      </Collapsible>
 
       {selected && (
         <Card className="space-y-4">
