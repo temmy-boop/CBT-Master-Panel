@@ -5,6 +5,11 @@ import { describe, expect, it } from 'vitest';
 const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
 
 describe('Dark mode contrast remaps', () => {
+  it('keeps light-mode muted labels and electric eyebrows at WCAG AA contrast', () => {
+    expect(css).toContain('.text-slate-400 { color: #64748b; }');
+    expect(css).toContain('.text-electric { color: #075fd6; }');
+  });
+
   it('remaps translucent white headers and mobile bottom bars to dark surfaces', () => {
     expect(css).toContain('.dark .bg-white\\/95');
     expect(css).toContain('.dark .bg-white\\/90');

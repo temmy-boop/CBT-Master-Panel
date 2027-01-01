@@ -23,6 +23,12 @@
   }
 }
 
+/* Muted captions and brand-blue eyebrows meet WCAG AA on light cards
+   (slate-400 was 2.56:1 on white; electric was 4.4:1 on slate-50).
+   The dark remaps below keep brighter tokens on navy surfaces. */
+.text-slate-400 { color: #64748b; }
+.text-electric { color: #075fd6; }
+
 /* ─── Dark theme ───────────────────────────────────────────────────────────
    Surfaces are remapped centrally so every page follows the toggle without
    sprinkling dark: variants through the whole codebase. */
