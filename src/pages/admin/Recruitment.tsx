@@ -13,7 +13,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { Alert, Badge, Button, Card, Field, Input, Spinner } from '@/components/ui';
+import { Alert, Badge, Button, Card, Collapsible, Field, Input, Spinner } from '@/components/ui';
 import { Flash, type FlashMessage } from '@/components/ui/Flash';
 
 interface JobOpening {
@@ -582,73 +582,74 @@ export default function Recruitment() {
         </div>
 
         {jobs.data && jobs.data.length > 0 && (
-          <div className="overflow-x-auto rounded-xl border border-slate-200">
-            <table className="w-full min-w-[560px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
-                <tr>
-                  <th className="px-4 py-2 font-bold">Vacancy</th>
-                  <th className="px-4 py-2 font-bold">Type</th>
-                  <th className="px-4 py-2 font-bold">Closes</th>
-                  <th className="px-4 py-2 font-bold">Status</th>
-                  <th className="px-4 py-2 font-bold" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {jobs.data.map((job) => (
-                  <tr key={job.id}>
-                    <td className="px-4 py-3">
+          <Collapsible
+            title={`Vacancies (${jobs.data.length})`}
+            subtitle="Card view ? expand to select, edit, or delete vacancies"
+            defaultOpen={false}
+          >
+            <div data-testid="recruitment-jobs-card-grid" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {jobs.data.map((job) => (
+                <article key={job.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
                       <button
                         type="button"
                         onClick={() => setSelectedJob(job.id)}
-                        className={`text-left font-semibold ${
+                        className={`text-left text-sm font-black ${
                           selectedJob === job.id ? 'text-plum' : 'text-slate-900 hover:text-plum'
                         }`}
                       >
                         {job.title}
                       </button>
-                      <p className="text-xs text-slate-400">{job.department ?? '—'}</p>
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">{job.employment_type}</td>
-                    <td className="px-4 py-3 text-slate-600">{job.closes_at ?? '—'}</td>
-                    <td className="px-4 py-3">
-                      <Badge
-                        tone={
-                          job.status === 'Open'
-                            ? 'green'
-                            : job.status === 'Closed'
-                              ? 'amber'
-                              : 'slate'
-                        }
-                      >
-                        {job.status}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() => startEdit(job)}
-                          className="text-xs font-bold text-plum hover:underline"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            confirm(`Delete ${job.title} and its candidates?`) &&
-                            deleteJob.mutate(job.id)
-                          }
-                          className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:underline"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" /> Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      <p className="mt-0.5 text-xs text-slate-400">{job.department ?? '-'}</p>
+                    </div>
+                    <Badge
+                      tone={
+                        job.status === 'Open'
+                          ? 'green'
+                          : job.status === 'Closed'
+                            ? 'amber'
+                            : 'slate'
+                      }
+                    >
+                      {job.status}
+                    </Badge>
+                  </div>
+
+                  <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <dt className="font-semibold text-slate-400">Type</dt>
+                      <dd className="mt-0.5 text-slate-700">{job.employment_type}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-semibold text-slate-400">Closes</dt>
+                      <dd className="mt-0.5 text-slate-700">{job.closes_at ?? '-'}</dd>
+                    </div>
+                  </dl>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => startEdit(job)}
+                      className="text-xs font-bold text-plum hover:underline"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        confirm(`Delete ${job.title} and its candidates?`) &&
+                        deleteJob.mutate(job.id)
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:underline"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Delete
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </Collapsible>
         )}
       </Card>
 
