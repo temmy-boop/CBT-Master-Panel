@@ -203,7 +203,8 @@ describe('SuperAdmin Control Centre (/super)', () => {
     expect(hrefs).toContain('/admin/question-bank?tab=import');
     expect(hrefs).toContain('/super/schools');
     expect(hrefs).toContain('/admin/audit');
-    expect(hrefs).toContain('/admin/migration');
+    // Stage 1 readiness is hidden until Stage 0 GO gates pass.
+    expect(hrefs).not.toContain('/admin/migration');
 
     // Admission vs practice revenue labels are explicit.
     expect(screen.getByText('Admission PINs sold')).toBeInTheDocument();
@@ -287,14 +288,13 @@ describe('Admin staff dashboard (/admin) role-honest CBT section', () => {
     }
   });
 
-  it('for ADMIN shows /admin/pins and Stage 1 readiness links', async () => {
+  it('for ADMIN shows /admin/pins but hides Stage 1 readiness while Stage 0 is NO-GO', async () => {
     state.role = 'ADMIN';
     renderWithRouter(<Admin />, '/admin');
 
     expect(await screen.findByRole('link', { name: /Open PINs sold/i })).toHaveAttribute('href', '/admin/pins');
-    const stageLinks = screen.getAllByRole('link', { name: /Stage 1 readiness/i });
-    expect(stageLinks.length).toBeGreaterThan(0);
-    for (const l of stageLinks) expect(l).toHaveAttribute('href', '/admin/migration');
+    expect(screen.queryByRole('link', { name: /Stage 1 readiness/i })).toBeNull();
+    expect(document.querySelector('a[href="/admin/migration"]')).toBeNull();
   });
 });
 

@@ -5,6 +5,7 @@ import { CheckCircle2, ClipboardList, CreditCard, Database, LockKeyhole, Users }
 import { supabase } from '@/lib/supabase';
 import { useProfile } from '@/auth/useProfile';
 import { ADMIN_ROLES, EXAM_MANAGER_ROLES, canAccess } from '@/auth/role';
+import { STAGE0_APPROVED } from '@/lib/stage0Gate';
 import { Alert, Badge, Card } from '@/components/ui';
 import {
   parseCataloguePaper,
@@ -344,7 +345,7 @@ export default function Admin() {
               <LockKeyhole className="h-4 w-4 text-amber-600" />
               <h3 className="text-sm font-black text-slate-900">Platform practice metrics not exposed by database RLS</h3>
             </div>
-            {canAccess(role, ADMIN_ROLES) && (
+            {STAGE0_APPROVED && canAccess(role, ADMIN_ROLES) && (
               <Link to="/admin/migration" className="text-xs font-bold text-plum hover:underline">Stage 1 readiness →</Link>
             )}
           </div>

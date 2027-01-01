@@ -1,5 +1,5 @@
 ﻿import { useEffect } from 'react';
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { SuperShell } from '@/components/layout/SuperShell';
 import { MaintenanceGate } from '@/components/MaintenanceGate';
@@ -35,6 +35,7 @@ import Recruitment from '@/pages/admin/Recruitment';
 import Exam from '@/pages/Exam';
 import Subscription from '@/pages/admin/Subscription';
 import MigrationStatus from '@/pages/admin/MigrationStatus';
+import { STAGE0_APPROVED } from '@/lib/stage0Gate';
 import Apply from '@/pages/apply/Apply';
 import Slip from '@/pages/apply/Slip';
 import AdmissionLetter from '@/pages/AdmissionLetter';
@@ -285,9 +286,13 @@ export default function App() {
         <Route
           path="/admin/migration"
           element={
-            <RequireRole roles={ADMIN_ROLES}>
-              <MigrationStatus />
-            </RequireRole>
+            STAGE0_APPROVED ? (
+              <RequireRole roles={ADMIN_ROLES}>
+                <MigrationStatus />
+              </RequireRole>
+            ) : (
+              <Navigate to="/forbidden" replace />
+            )
           }
         />
         <Route

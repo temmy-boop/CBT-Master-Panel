@@ -22,6 +22,7 @@ import { Badge } from '@/components/ui';
 import { MobileBottomNav, type MobileTab } from '@/components/layout/MobileBottomNav';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { cn } from '@/lib/cn';
+import { STAGE0_APPROVED } from '@/lib/stage0Gate';
 
 const NAV_GROUPS: { title?: string; items: { to: string; label: string; icon: typeof LayoutDashboard; end: boolean }[] }[] = [
   {
@@ -40,7 +41,9 @@ const NAV_GROUPS: { title?: string; items: { to: string; label: string; icon: ty
     title: 'System',
     items: [
       { to: '/admin/audit', label: 'Audit log', icon: History, end: true },
-      { to: '/admin/migration', label: 'Stage 1 readiness', icon: GitBranch, end: true },
+      ...(STAGE0_APPROVED
+        ? [{ to: '/admin/migration', label: 'Stage 1 readiness', icon: GitBranch, end: true }]
+        : []),
       { to: '/super/settings', label: 'Settings', icon: SettingsIcon, end: false },
     ],
   },

@@ -246,7 +246,7 @@ describe('buildModuleLauncher route-guard & RLS safety', () => {
     }
   });
 
-  it('never sends SUPER_ADMIN to STAFF_ROLES-only pages and includes deep links + audit/migration', () => {
+  it('never sends SUPER_ADMIN to STAFF_ROLES-only pages and hides Stage 1 readiness until Stage 0 GO', () => {
     const tos = buildModuleLauncher('SUPER_ADMIN').map((m) => m.to);
     for (const forbidden of ['/admin', '/admin/subscription', '/admin/sittings', '/admin/reports', '/admin/exams']) {
       expect(tos).not.toContain(forbidden);
@@ -256,7 +256,7 @@ describe('buildModuleLauncher route-guard & RLS safety', () => {
     expect(tos).toContain('/admin/question-bank?tab=activity');
     expect(tos).toContain('/admin/cbt');
     expect(tos).toContain('/admin/audit');
-    expect(tos).toContain('/admin/migration');
+    expect(tos).not.toContain('/admin/migration');
     expect(tos).toContain('/super/schools');
     expect(tos).toContain('/super/plans');
     expect(tos).toContain('/super/settings');

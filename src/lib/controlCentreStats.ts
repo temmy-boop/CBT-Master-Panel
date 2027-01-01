@@ -32,6 +32,7 @@ import {
 import { canAccess, ROLE_LABELS } from '@/auth/role';
 import { ADMIN_ROLES, EXAM_MANAGER_ROLES, STAFF_ROLES } from '@/auth/role';
 import { categoryLabel } from '@/lib/examCatalog';
+import { STAGE0_APPROVED } from '@/lib/stage0Gate';
 import { computeGovernanceSummary, isLicenseCleared, type BankQuestion } from '@/lib/questionBank';
 import type { CataloguePaper, PaperRecord } from '@/lib/questionBankStore';
 import type { UserRole } from '@/types/database';
@@ -436,14 +437,16 @@ export const MODULE_CATALOG: readonly ModuleLink[] = [
     icon: FileSearch,
     roles: ['SUPER_ADMIN'],
   },
-  {
-    to: '/admin/migration',
-    label: 'Stage 1 readiness',
-    description: 'Migration parity, feature flags, entitlements and database security checks.',
-    group: 'Insight & audit',
-    icon: GitBranch,
-    roles: ADMIN_ROLES,
-  },
+  ...(STAGE0_APPROVED
+    ? [{
+        to: '/admin/migration',
+        label: 'Stage 1 readiness',
+        description: 'Migration parity, feature flags, entitlements and database security checks.',
+        group: 'Insight & audit' as const,
+        icon: GitBranch,
+        roles: ADMIN_ROLES,
+      }]
+    : []),
   {
     to: '/exams',
     label: 'Public exam catalogue',
