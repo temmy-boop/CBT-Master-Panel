@@ -18,7 +18,15 @@ describe('Dark mode contrast remaps', () => {
   it('keeps secondary labels legible on dark cards', () => {
     expect(css).toContain('.dark .text-slate-400 { color: #94a3b8 !important; }');
     expect(css).toContain('.dark .text-electric { color: #4DA3FF !important; }');
-    expect(css).toContain('.dark .text-amber-700 { color: #fcd34d !important; }');
+    expect(css).toContain('.dark .text-amber-950,');
+    expect(css).toContain('color: #fcd34d !important;');
+  });
+
+  it('keeps dark-on-tinted feedback and checklist states visible in night mode', () => {
+    expect(css).toContain('.dark .text-emerald-900,');
+    expect(css).toContain('.dark .text-amber-950,');
+    expect(css).toContain('.dark .text-rose-600 { color: #fda4af !important; }');
+    expect(css).toContain('.dark .text-blue-600 { color: #93c5fd !important; }');
   });
 
   it('keeps gold CTA labels and white-card navy text readable in dark mode', () => {
