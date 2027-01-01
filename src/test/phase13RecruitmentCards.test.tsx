@@ -16,6 +16,19 @@ type JobRow = {
   status: string;
   created_at: string;
 };
+type ApplicantRow = {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  status: string;
+  cv_path: string | null;
+  interview_at: string | null;
+  interview_location: string | null;
+  interview_notes: string | null;
+  created_at: string;
+  exam_attempts: Array<{ score: number | null; total: number | null; status: string; submitted_at: string | null }>;
+};
 
 const state = vi.hoisted(() => ({
   rpcCalls: [] as Array<{ fn: string; payload?: unknown }>,
@@ -34,6 +47,21 @@ const state = vi.hoisted(() => ({
       created_at: '2027-01-01T00:00:00Z',
     },
   ] as JobRow[],
+  applicants: [
+    {
+      id: 'app-1',
+      full_name: 'Jane Applicant',
+      email: 'jane@example.test',
+      phone: '0800',
+      status: 'INVITED',
+      cv_path: null,
+      interview_at: null,
+      interview_location: null,
+      interview_notes: null,
+      created_at: '2027-01-02T00:00:00Z',
+      exam_attempts: [{ score: 8, total: 10, status: 'SUBMITTED', submitted_at: '2027-01-03T00:00:00Z' }],
+    },
+  ] as ApplicantRow[],
 }));
 
 vi.mock('@/lib/supabase', () => {
@@ -57,7 +85,7 @@ vi.mock('@/lib/supabase', () => {
         try {
           let data: unknown = [];
           if (table === 'job_openings') data = state.jobs;
-          if (table === 'job_applications') data = [];
+          if (table === 'job_applications') data = state.applicants;
           return Promise.resolve({ data, error: null }).then(resolve, reject);
         } catch (err) {
           return Promise.reject(err).then(resolve, reject);
@@ -97,7 +125,7 @@ beforeEach(() => {
 });
 
 describe('Phase 13 recruitment card grid', () => {
-  it('renders vacancies as a collapsible card grid and keeps select/edit actions', async () => {
+  it('renders vacancies and candidates as card grids and keeps key actions', async () => {
     const { container } = renderPage();
     const toggle = await screen.findByRole('button', { name: /Vacancies \(1\)/i });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
@@ -110,10 +138,17 @@ describe('Phase 13 recruitment card grid', () => {
     expect(within(grid).getByText('Teaching')).toBeInTheDocument();
 
     fireEvent.click(within(grid).getByRole('button', { name: 'Math Teacher' }));
-    // selecting a job updates the candidate vacancy selector (same label appears there)
     expect(await screen.findByRole('combobox', { name: 'Vacancy' })).toHaveValue('job-1');
 
     fireEvent.click(within(grid).getByRole('button', { name: 'Edit' }));
     expect(screen.getByRole('button', { name: /Save vacancy/i })).toBeInTheDocument();
+
+    const candGrid = await screen.findByTestId('recruitment-candidates-card-grid');
+    expect(within(candGrid).getByText('Jane Applicant')).toBeInTheDocument();
+    expect(within(candGrid).getByText('jane@example.test')).toBeInTheDocument();
+    expect(within(candGrid).getByText(/8 \/ 10/)).toBeInTheDocument();
+
+    fireEvent.click(within(candGrid).getByRole('button', { name: /Schedule/i }));
+    expect(await screen.findByLabelText('Date and time')).toBeInTheDocument();
   });
 });

@@ -756,6 +756,22 @@ export default function Recruitment() {
                   }}
                 />
 
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all candidates"
+                      checked={
+                        (applicants.data ?? []).length > 0 &&
+                        selectedIds.length === (applicants.data ?? []).length
+                      }
+                      onChange={toggleAll}
+                    />
+                    Select all ({(applicants.data ?? []).length})
+                  </label>
+                  <span className="text-xs text-slate-400">{selectedIds.length} selected</span>
+                </div>
+
                 {selectedIds.length > 0 && (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-plum/30 bg-plum/5 px-4 py-2">
                     <span className="text-sm font-bold text-plum">
@@ -783,139 +799,125 @@ export default function Recruitment() {
                   </div>
                 )}
 
-                <div className="overflow-x-auto rounded-xl border border-slate-200">
-                  <table className="w-full min-w-[880px] text-left text-sm">
-                    <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
-                      <tr>
-                        <th className="px-4 py-2 font-bold">
-                          <input
-                            type="checkbox"
-                            aria-label="Select all candidates"
-                            checked={
-                              (applicants.data ?? []).length > 0 &&
-                              selectedIds.length === (applicants.data ?? []).length
-                            }
-                            onChange={toggleAll}
-                          />
-                        </th>
-                        <th className="px-4 py-2 font-bold">Candidate</th>
-                        <th className="px-4 py-2 font-bold">Test</th>
-                        <th className="px-4 py-2 font-bold">Stage</th>
-                        <th className="px-4 py-2 font-bold">Interview</th>
-                        <th className="px-4 py-2 font-bold">CV</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {(applicants.data ?? []).map((applicant) => {
-                        const attempt = bestAttempt(applicant);
-                        return (
-                          <tr key={applicant.id}>
-                            <td className="px-4 py-3">
-                              <input
-                                type="checkbox"
-                                aria-label={`Select ${applicant.full_name}`}
-                                checked={selectedIds.includes(applicant.id)}
-                                onChange={(event) =>
-                                  setSelectedIds((prev) =>
-                                    event.target.checked
-                                      ? [...prev, applicant.id]
-                                      : prev.filter((id) => id !== applicant.id),
-                                  )
-                                }
-                              />
-                            </td>
-                            <td className="px-4 py-3">
-                              <p className="font-semibold text-slate-900">{applicant.full_name}</p>
-                              <p className="text-xs text-slate-400">{applicant.email}</p>
-                              {applicant.phone && (
-                                <p className="text-xs text-slate-400">{applicant.phone}</p>
-                              )}
+                <div data-testid="recruitment-candidates-card-grid" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {(applicants.data ?? []).map((applicant) => {
+                    const attempt = bestAttempt(applicant);
+                    return (
+                      <article key={applicant.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <div className="flex items-start justify-between gap-3">
+                          <label className="flex min-w-0 items-start gap-3">
+                            <input
+                              type="checkbox"
+                              aria-label={`Select ${applicant.full_name}`}
+                              checked={selectedIds.includes(applicant.id)}
+                              onChange={(event) =>
+                                setSelectedIds((prev) =>
+                                  event.target.checked
+                                    ? [...prev, applicant.id]
+                                    : prev.filter((id) => id !== applicant.id),
+                                )
+                              }
+                              className="mt-1"
+                            />
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-black text-slate-900">{applicant.full_name}</p>
+                              <p className="truncate text-xs text-slate-400">{applicant.email}</p>
+                              {applicant.phone && <p className="truncate text-xs text-slate-400">{applicant.phone}</p>}
                               <p className="mt-0.5 text-[10px] uppercase tracking-wide text-slate-400">
                                 Invited {new Date(applicant.created_at).toLocaleDateString()}
                               </p>
-                            </td>
-                            <td className="px-4 py-3">
-                              {attempt ? (
-                                <span className="font-bold tabular-nums text-plum">
-                                  {attempt.score ?? 0} / {attempt.total ?? 0}
-                                </span>
-                              ) : (
-                                <span className="text-xs text-slate-400">Not taken</span>
-                              )}
-                            </td>
-                            <td className="px-4 py-3">
-                              <select
-                                className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs font-bold"
-                                value={applicant.status}
-                                onChange={(event) =>
-                                  updateStatus.mutate({
-                                    id: applicant.id,
-                                    status: event.target.value,
-                                  })
-                                }
-                              >
-                                {CANDIDATE_STATUSES.map((status) => (
-                                  <option key={status} value={status}>
-                                    {STATUS_LABELS[status]}
-                                  </option>
-                                ))}
-                              </select>
-                            </td>
-                            <td className="px-4 py-3">
-                              <button
-                                type="button"
-                                onClick={() => startInterview(applicant)}
-                                className="text-left text-xs font-bold text-plum hover:underline"
-                              >
-                                {applicant.interview_at ? (
-                                  <>
-                                    {new Date(applicant.interview_at).toLocaleString([], {
-                                      dateStyle: 'medium',
-                                      timeStyle: 'short',
-                                    })}
-                                    <span className="block text-[10px] font-medium text-slate-400">
-                                      {applicant.interview_location ?? 'No location'}
-                                    </span>
-                                  </>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1">
-                                    <CalendarClock className="h-3.5 w-3.5" /> Schedule
+                            </div>
+                          </label>
+                          <div className="shrink-0 text-right">
+                            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Test</p>
+                            {attempt ? (
+                              <p className="font-bold tabular-nums text-plum">
+                                {attempt.score ?? 0} / {attempt.total ?? 0}
+                              </p>
+                            ) : (
+                              <p className="text-xs text-slate-400">Not taken</p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-3 space-y-3">
+                          <label className="block">
+                            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Stage</span>
+                            <select
+                              className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs font-bold"
+                              value={applicant.status}
+                              onChange={(event) =>
+                                updateStatus.mutate({
+                                  id: applicant.id,
+                                  status: event.target.value,
+                                })
+                              }
+                            >
+                              {CANDIDATE_STATUSES.map((status) => (
+                                <option key={status} value={status}>
+                                  {STATUS_LABELS[status]}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+
+                          <div>
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Interview</p>
+                            <button
+                              type="button"
+                              onClick={() => startInterview(applicant)}
+                              className="mt-1 text-left text-xs font-bold text-plum hover:underline"
+                            >
+                              {applicant.interview_at ? (
+                                <>
+                                  {new Date(applicant.interview_at).toLocaleString([], {
+                                    dateStyle: 'medium',
+                                    timeStyle: 'short',
+                                  })}
+                                  <span className="block text-[10px] font-medium text-slate-400">
+                                    {applicant.interview_location ?? 'No location'}
                                   </span>
-                                )}
-                              </button>
-                            </td>
-                            <td className="px-4 py-3">
-                              <div className="flex flex-wrap items-center gap-2 text-xs">
-                                {applicant.cv_path ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => void openCv(applicant.cv_path as string)}
-                                    className="inline-flex items-center gap-1 font-bold text-plum hover:underline"
-                                  >
-                                    <Eye className="h-3.5 w-3.5" /> View
-                                  </button>
-                                ) : (
-                                  <span className="text-slate-400">No CV</span>
-                                )}
+                                </>
+                              ) : (
+                                <span className="inline-flex items-center gap-1">
+                                  <CalendarClock className="h-3.5 w-3.5" /> Schedule
+                                </span>
+                              )}
+                            </button>
+                          </div>
+
+                          <div>
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">CV</p>
+                            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                              {applicant.cv_path ? (
                                 <button
                                   type="button"
-                                  disabled={cvBusy}
-                                  onClick={() => {
-                                    setCvTarget(applicant);
-                                    rowCvRef.current?.click();
-                                  }}
-                                  className="inline-flex items-center gap-1 font-bold text-slate-600 hover:text-plum hover:underline disabled:opacity-50"
+                                  onClick={() => void openCv(applicant.cv_path as string)}
+                                  className="inline-flex items-center gap-1 font-bold text-plum hover:underline"
                                 >
-                                  <Upload className="h-3.5 w-3.5" />
-                                  {applicant.cv_path ? 'Replace' : 'Upload'}
+                                  <Eye className="h-3.5 w-3.5" /> View
                                 </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                              ) : (
+                                <span className="text-slate-400">No CV</span>
+                              )}
+                              <button
+                                type="button"
+                                disabled={cvBusy}
+                                onClick={() => {
+                                  setCvTarget(applicant);
+                                  rowCvRef.current?.click();
+                                }}
+                                className="inline-flex items-center gap-1 font-bold text-slate-600 hover:text-plum hover:underline disabled:opacity-50"
+                              >
+                                <Upload className="h-3.5 w-3.5" />
+                                {applicant.cv_path ? 'Replace' : 'Upload'}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
 
                 {interviewTarget && (
