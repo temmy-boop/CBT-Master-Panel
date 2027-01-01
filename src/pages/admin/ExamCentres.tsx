@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MapPin, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { Alert, Badge, Button, Card, Field, Input, Spinner } from '@/components/ui';
+import { Alert, Badge, Button, Card, Collapsible, Field, Input, Spinner } from '@/components/ui';
 
 interface Centre {
   id: string;
@@ -131,68 +131,62 @@ export default function ExamCentres() {
         </div>
       </Card>
 
-      <Card className="overflow-hidden p-0">
+      <Collapsible
+        title={`Exam centres (${(centres.data ?? []).length})`}
+        subtitle="Card view · expand to manage active centres and capacity"
+        defaultOpen={false}
+      >
         {centres.isLoading ? (
-          <div className="flex items-center gap-3 p-6 text-sm text-slate-500">
+          <div className="flex items-center gap-3 text-sm text-slate-500">
             <Spinner /> Loading…
           </div>
         ) : (centres.data ?? []).length === 0 ? (
-          <p className="p-6 text-sm text-slate-500">No centres yet. Add the first one above.</p>
+          <p className="text-sm text-slate-500">No centres yet. Add the first one above.</p>
         ) : (
-          <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
-              <tr>
-                <th className="px-4 py-3 font-bold">Centre</th>
-                <th className="px-4 py-3 font-bold">Capacity</th>
-                <th className="px-4 py-3 font-bold">Status</th>
-                <th className="px-4 py-3 font-bold">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {(centres.data ?? []).map((centre) => (
-                <tr key={centre.id}>
-                  <td className="px-4 py-3">
-                    <p className="flex items-center gap-2 font-semibold text-slate-900">
-                      <MapPin className="h-4 w-4 text-plum" /> {centre.name}
+          <div data-testid="centres-card-grid" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {(centres.data ?? []).map((centre) => (
+              <article key={centre.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-2 text-sm font-black text-slate-900">
+                      <MapPin className="h-4 w-4 shrink-0 text-plum" />
+                      <span className="truncate">{centre.name}</span>
                     </p>
-                    {centre.address && <p className="text-xs text-slate-400">{centre.address}</p>}
-                  </td>
-                  <td className="px-4 py-3 text-slate-600">{centre.capacity ?? '—'}</td>
-                  <td className="px-4 py-3">
-                    <Badge tone={centre.is_active ? 'green' : 'slate'}>
-                      {centre.is_active ? 'ACTIVE' : 'HIDDEN'}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        className="text-xs font-bold text-plum hover:underline"
-                        onClick={() =>
-                          save.mutate({ id: centre.id, is_active: !centre.is_active })
-                        }
-                      >
-                        {centre.is_active ? 'Hide' : 'Show'}
-                      </button>
-                      <button
-                        type="button"
-                        className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:underline"
-                        onClick={() => {
-                          if (confirm(`Delete ${centre.name}?`)) remove.mutate(centre.id);
-                        }}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" /> Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    {centre.address && <p className="mt-1 text-xs text-slate-400">{centre.address}</p>}
+                  </div>
+                  <Badge tone={centre.is_active ? 'green' : 'slate'}>
+                    {centre.is_active ? 'ACTIVE' : 'HIDDEN'}
+                  </Badge>
+                </div>
+
+                <dl className="mt-3 text-xs">
+                  <dt className="font-semibold text-slate-400">Capacity</dt>
+                  <dd className="mt-0.5 text-slate-700">{centre.capacity ?? '—'}</dd>
+                </dl>
+
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    className="text-xs font-bold text-plum hover:underline"
+                    onClick={() => save.mutate({ id: centre.id, is_active: !centre.is_active })}
+                  >
+                    {centre.is_active ? 'Hide' : 'Show'}
+                  </button>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:underline"
+                    onClick={() => {
+                      if (confirm(`Delete ${centre.name}?`)) remove.mutate(centre.id);
+                    }}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Delete
+                  </button>
+                </div>
+              </article>
+            ))}
           </div>
         )}
-      </Card>
+      </Collapsible>
     </div>
   );
 }

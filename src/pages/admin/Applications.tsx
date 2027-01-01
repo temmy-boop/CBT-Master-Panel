@@ -6,7 +6,7 @@ import * as XLSX from 'xlsx';
 import { Download, Search } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useCurrentSession } from '@/hooks/usePortal';
-import { Alert, Badge, Button, Card, Input, Spinner } from '@/components/ui';
+import { Alert, Badge, Button, Collapsible, Input, Spinner } from '@/components/ui';
 
 interface Row {
   id: string;
@@ -171,103 +171,111 @@ export default function Applications() {
         </Button>
       </div>
 
-      <Card className="overflow-hidden p-0">
+      <Collapsible
+        title={`Application list (${filtered.length})`}
+        subtitle="Card view · expand to review candidates, change status, or open slips"
+        defaultOpen={false}
+      >
         {apps.isLoading ? (
-          <div className="flex items-center gap-3 p-6 text-sm text-slate-500">
+          <div className="flex items-center gap-3 text-sm text-slate-500">
             <Spinner /> Loading applications…
           </div>
         ) : filtered.length === 0 ? (
-          <p className="p-6 text-sm text-slate-500">No applications match.</p>
+          <p className="text-sm text-slate-500">No applications match.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
-                <tr>
-                  <th className="px-4 py-3 font-bold">Candidate</th>
-                  <th className="px-4 py-3 font-bold">Application</th>
-                  <th className="px-4 py-3 font-bold">Exam no.</th>
-                  <th className="px-4 py-3 font-bold">Class</th>
-                  <th className="px-4 py-3 font-bold">Status</th>
-                  <th className="px-4 py-3 font-bold">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {visible.map((row) => (
-                  <tr key={row.id}>
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900">
+          <div className="space-y-4">
+            <div data-testid="applications-card-grid" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {visible.map((row) => (
+                <article key={row.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-black text-slate-900">
                         {row.surname} {row.first_name}
                       </p>
-                      <p className="text-xs text-slate-400">{row.email}</p>
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600">{row.application_no}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600">{row.exam_no ?? '—'}</td>
-                    <td className="px-4 py-3 text-slate-600">{row.proposed_class}</td>
-                    <td className="px-4 py-3">
-                      <Badge tone={tone[row.status] ?? 'slate'}>{row.status.replace('_', ' ')}</Badge>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <select
-                          className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs"
-                          value={row.status}
-                          onChange={(event) =>
-                            setApplicationStatus.mutate({ id: row.id, next: event.target.value })
-                          }
-                        >
-                          {STATUSES.map((value) => (
-                            <option key={value} value={value}>
-                              {value.replace('_', ' ')}
-                            </option>
-                          ))}
-                        </select>
-                        <Link
-                          to={`/admin/applications/${row.id}`}
-                          className="text-xs font-bold text-plum hover:underline"
-                        >
-                          View
-                        </Link>
-                        <Link
-                          to={`/slip/${encodeURIComponent(row.application_no)}`}
-                          className="text-xs font-bold text-plum hover:underline"
-                        >
-                          Slip
-                        </Link>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      <p className="mt-0.5 truncate text-xs text-slate-400">{row.email}</p>
+                    </div>
+                    <Badge tone={tone[row.status] ?? 'slate'}>{row.status.replace('_', ' ')}</Badge>
+                  </div>
+
+                  <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <dt className="font-semibold text-slate-400">Application</dt>
+                      <dd className="mt-0.5 font-mono text-slate-700">{row.application_no}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-semibold text-slate-400">Exam no.</dt>
+                      <dd className="mt-0.5 font-mono text-slate-700">{row.exam_no ?? '—'}</dd>
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="font-semibold text-slate-400">Class</dt>
+                      <dd className="mt-0.5 text-slate-700">{row.proposed_class}</dd>
+                    </div>
+                  </dl>
+
+                  <div className="mt-4 space-y-2">
+                    <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                      Status
+                      <select
+                        className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs font-medium text-slate-700"
+                        value={row.status}
+                        onChange={(event) =>
+                          setApplicationStatus.mutate({ id: row.id, next: event.target.value })
+                        }
+                      >
+                        {STATUSES.map((value) => (
+                          <option key={value} value={value}>
+                            {value.replace('_', ' ')}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <div className="flex flex-wrap gap-3">
+                      <Link
+                        to={`/admin/applications/${row.id}`}
+                        className="text-xs font-bold text-plum hover:underline"
+                      >
+                        View
+                      </Link>
+                      <Link
+                        to={`/slip/${encodeURIComponent(row.application_no)}`}
+                        className="text-xs font-bold text-plum hover:underline"
+                      >
+                        Slip
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {pageCount > 1 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-sm text-slate-500">
+                <span>
+                  Page {page} of {pageCount} · {filtered.length} applications
+                </span>
+                <div className="flex gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={page === 1}
+                    onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  >
+                    Previous
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={page === pageCount}
+                    onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         )}
-      </Card>
-
-      {pageCount > 1 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500">
-          <span>
-            Page {page} of {pageCount} · {filtered.length} applications
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={page === 1}
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={page === pageCount}
-              onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      </Collapsible>
     </div>
   );
 }

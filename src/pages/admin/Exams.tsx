@@ -4,7 +4,7 @@ import * as XLSX from 'xlsx';
 import { Calculator, Save, Upload } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useCurrentSession } from '@/hooks/usePortal';
-import { Badge, Button, Card, Field, Input, Spinner } from '@/components/ui';
+import { Badge, Button, Card, Collapsible, Field, Input, Spinner } from '@/components/ui';
 import { Flash } from '@/components/ui/Flash';
 
 interface Subject {
@@ -366,65 +366,60 @@ export default function Exams() {
         </Button>
       </Card>
 
-      <Card className="overflow-hidden p-0">
+      <Collapsible
+        title={`Score entry (${allCandidates.length})`}
+        subtitle="Card view · expand to enter scores, publish results, and save per candidate"
+        defaultOpen={false}
+      >
         {(candidates.data ?? []).length === 0 ? (
-          <p className="p-6 text-sm text-slate-500">No applications for this session yet.</p>
+          <p className="text-sm text-slate-500">No applications for this session yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
-                <tr>
-                  <th className="px-4 py-3 font-bold">Candidate</th>
-                  {(subjects.data ?? []).map((subject) => (
-                    <th key={subject.id} className="px-3 py-3 font-bold">
-                      {subject.name}
-                      <span className="ml-1 font-normal normal-case text-slate-300">
-                        /{subject.max_score}
-                      </span>
-                    </th>
-                  ))}
-                  <th className="px-3 py-3 font-bold">Total</th>
-                  <th className="px-3 py-3 font-bold">Outcome</th>
-                  <th className="px-3 py-3 font-bold">Result</th>
-                  <th className="px-3 py-3 font-bold" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {visibleCandidates.map((candidate) => (
-                  <tr key={candidate.id}>
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900">
+          <div className="space-y-4">
+            <div data-testid="exams-score-card-grid" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {visibleCandidates.map((candidate) => (
+                <article key={candidate.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-black text-slate-900">
                         {candidate.surname} {candidate.first_name}
                       </p>
-                      <p className="font-mono text-[11px] text-slate-400">
+                      <p className="mt-0.5 font-mono text-[11px] text-slate-400">
                         {candidate.exam_no ?? candidate.application_no}
                       </p>
-                    </td>
+                    </div>
+                    {candidate.outcome === 'PENDING' ? (
+                      <span className="text-xs text-slate-400">Pending</span>
+                    ) : (
+                      <Badge tone={candidate.outcome === 'SUCCESSFUL' ? 'green' : 'amber'}>
+                        {candidate.outcome.replace('_', ' ')}
+                      </Badge>
+                    )}
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-2 gap-2">
                     {(subjects.data ?? []).map((subject) => (
-                      <td key={subject.id} className="px-3 py-2">
+                      <label key={subject.id} className="block">
+                        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                          {subject.name} <span className="font-normal normal-case text-slate-300">/{subject.max_score}</span>
+                        </span>
                         <input
                           type="number"
                           min={0}
                           max={subject.max_score}
                           value={valueFor(candidate.id, subject.id)}
                           onChange={(event) => setScore(candidate.id, subject.id, event.target.value)}
-                          className="h-9 w-20 rounded-md border border-slate-200 px-2 text-sm tabular-nums"
+                          className="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-sm tabular-nums"
                         />
-                      </td>
+                      </label>
                     ))}
-                    <td className="px-3 py-3 font-bold tabular-nums text-slate-800">
-                      {candidate.total_score ?? '—'}
-                    </td>
-                    <td className="px-3 py-3">
-                      {candidate.outcome === 'PENDING' ? (
-                        <span className="text-xs text-slate-400">Pending</span>
-                      ) : (
-                        <Badge tone={candidate.outcome === 'SUCCESSFUL' ? 'green' : 'amber'}>
-                          {candidate.outcome.replace('_', ' ')}
-                        </Badge>
-                      )}
-                    </td>
-                    <td className="px-3 py-3">
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs">
+                    <div>
+                      <p className="font-semibold text-slate-400">Total</p>
+                      <p className="text-sm font-bold tabular-nums text-slate-800">{candidate.total_score ?? '—'}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() =>
@@ -442,8 +437,6 @@ export default function Exams() {
                       >
                         {candidate.result_published ? 'Published' : 'Publish'}
                       </button>
-                    </td>
-                    <td className="px-3 py-3">
                       <button
                         type="button"
                         onClick={() => saveRow.mutate(candidate.id)}
@@ -451,40 +444,40 @@ export default function Exams() {
                       >
                         <Save className="h-3.5 w-3.5" /> Save
                       </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {pageCount > 1 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-sm text-slate-500">
+                <span>
+                  Page {page} of {pageCount} · {allCandidates.length} candidates
+                </span>
+                <div className="flex gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={page === 1}
+                    onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  >
+                    Previous
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={page === pageCount}
+                    onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         )}
-      </Card>
-
-      {pageCount > 1 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500">
-          <span>
-            Page {page} of {pageCount} · {allCandidates.length} candidates
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={page === 1}
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={page === pageCount}
-              onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      </Collapsible>
     </div>
   );
 }
