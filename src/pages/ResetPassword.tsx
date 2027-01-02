@@ -58,8 +58,18 @@ export default function ResetPassword() {
       return;
     }
 
+    // Clear the recovery session so the next screen genuinely verifies the new
+    // password instead of silently staying signed in with the reset token.
+    await supabase.auth.signOut();
     setState('saved');
-    setTimeout(() => navigate('/auth/callback', { replace: true }), 1200);
+    setTimeout(
+      () =>
+        navigate('/login', {
+          replace: true,
+          state: { notice: 'Password updated. Sign in with your email and new password.' },
+        }),
+      1200,
+    );
   }
 
   if (state === 'checking') return <FullPageLoader label="Checking your reset link…" />;
@@ -100,7 +110,7 @@ export default function ResetPassword() {
 
             {state === 'saved' && (
               <Alert tone="success" title="Password updated">
-                Taking you to your dashboard…
+                Taking you to sign in so you can confirm your new password…
               </Alert>
             )}
 

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Mail, User } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { env } from '@/lib/env';
@@ -25,9 +25,13 @@ async function clearExistingSession(): Promise<void> {
 export default function Login() {
   const { session } = useAuth();
   const [params] = useSearchParams();
+  const location = useLocation();
   const next = params.get('next');
+  const resetNotice = (location.state as { notice?: string } | null)?.notice ?? null;
   const [mode, setMode] = useState<Mode>(() =>
-    next && (next.startsWith('/admin') || next.startsWith('/super')) ? 'password' : 'code',
+    resetNotice || (next && (next.startsWith('/admin') || next.startsWith('/super')))
+      ? 'password'
+      : 'code',
   );
 
   // magic link / OTP
@@ -41,7 +45,7 @@ export default function Login() {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(resetNotice);
 
   function switchMode(next: Mode) {
     setMode(next);
@@ -281,6 +285,14 @@ export default function Login() {
                   Send sign-in link
                 </Button>
 
+                <button
+                  type="button"
+                  onClick={() => switchMode('reset')}
+                  className="w-full text-center text-xs font-semibold text-slate-500 hover:text-plum"
+                >
+                  Forgot password?
+                </button>
+
                 <p className="text-center text-xs leading-relaxed text-slate-400">
                   Opening an account is free. The registration PIN is purchased separately
                   when you start an application.
@@ -384,7 +396,7 @@ export default function Login() {
                 <Field
                   label="Email address"
                   htmlFor="reset-email"
-                  hint="We will email a link to set a new password."
+                  hint="We will email a confirmation link to set a new password. Available for applicants, school admins and superadmins."
                 >
                   <Input
                     id="reset-email"

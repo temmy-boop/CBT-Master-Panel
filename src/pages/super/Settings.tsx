@@ -8,13 +8,19 @@ import { Flash } from '@/components/ui/Flash';
 interface PaystackStatus {
   public_key: string;
   has_secret: boolean;
+  mode: 'test' | 'live';
+  test_public_key: string;
+  test_has_secret: boolean;
   updated_at: string | null;
 }
 
 export default function Settings() {
   const queryClient = useQueryClient();
-  const [publicKey, setPublicKey] = useState('');
-  const [secretKey, setSecretKey] = useState('');
+  const [mode, setMode] = useState<'test' | 'live'>('test');
+  const [testPublic, setTestPublic] = useState('');
+  const [testSecret, setTestSecret] = useState('');
+  const [livePublic, setLivePublic] = useState('');
+  const [liveSecret, setLiveSecret] = useState('');
   const [maintenanceMsg, setMaintenanceMsg] = useState('');
   const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
 
@@ -37,8 +43,11 @@ export default function Settings() {
   });
 
   useEffect(() => {
-    if (status.data?.public_key) setPublicKey(status.data.public_key);
-  }, [status.data?.public_key]);
+    if (!status.data) return;
+    setMode(status.data.mode === 'live' ? 'live' : 'test');
+    setTestPublic(status.data.test_public_key ?? '');
+    setLivePublic(status.data.public_key ?? '');
+  }, [status.data]);
 
   useEffect(() => {
     if (maintenance.data) setMaintenanceMsg(maintenance.data.message ?? '');
@@ -46,16 +55,22 @@ export default function Settings() {
 
   const save = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc('super_save_paystack', {
-        p_public: publicKey.trim(),
-        p_secret: secretKey.trim(),
+      const { error } = await supabase.rpc('admin_save_paystack_keys', {
+        p_mode: mode,
+        p_live_public: livePublic.trim(),
+        p_live_secret: liveSecret.trim(),
+        p_test_public: testPublic.trim(),
+        p_test_secret: testSecret.trim(),
       });
       if (error) throw error;
     },
     onSuccess: () => {
-      setSecretKey('');
+      setTestSecret('');
+      setLiveSecret('');
       setMessage({ tone: 'success', text: 'Payment keys updated.' });
       queryClient.invalidateQueries({ queryKey: ['super', 'paystack'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'paystack'] });
+      queryClient.invalidateQueries({ queryKey: ['owner-paystack-public'] });
       queryClient.invalidateQueries({ queryKey: ['paystack-public-key'] });
     },
     onError: (err: Error) => setMessage({ tone: 'error', text: err.message }),
@@ -95,42 +110,86 @@ export default function Settings() {
       <Card className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <CreditCard className="h-4 w-4 text-plum" /> Paystack (owner account)
+            <CreditCard className="h-4 w-4 text-plum" /> Paystack API (owner account)
           </h2>
           {status.isLoading ? (
             <Spinner className="text-slate-400" />
-          ) : status.data?.has_secret ? (
-            <Badge tone="green">Secret key configured</Badge>
           ) : (
-            <Badge tone="amber">No secret key yet</Badge>
+            <Badge tone={mode === 'test' ? 'amber' : 'green'}>
+              {mode === 'test' ? 'Test mode' : 'Live mode'}
+            </Badge>
           )}
         </div>
 
         <p className="text-xs leading-relaxed text-slate-500">
-          Used to collect <strong>subscription</strong> payments from schools. Each school can
-          also have its own test/live keys under Schools. Secrets are stored server-side and never
-          sent to the browser.
+          Store both test and live keys here. The selected mode is used by the payment popup and by
+          server-side verification, so they always match. Leave a secret blank to keep the saved one.
+          Secrets are stored server-side and never sent to the browser.
         </p>
 
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-bold uppercase tracking-wide text-slate-400">Mode</span>
+          <Button
+            size="sm"
+            variant={mode === 'test' ? 'primary' : 'secondary'}
+            onClick={() => setMode('test')}
+          >
+            Test
+          </Button>
+          <Button
+            size="sm"
+            variant={mode === 'live' ? 'primary' : 'secondary'}
+            onClick={() => setMode('live')}
+          >
+            Live
+          </Button>
+          {status.data?.test_has_secret && mode === 'test' && (
+            <Badge tone="green">Test secret saved</Badge>
+          )}
+          {status.data?.has_secret && mode === 'live' && (
+            <Badge tone="green">Live secret saved</Badge>
+          )}
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Public key" htmlFor="paystack-public">
+          <Field label="Test public key" htmlFor="paystack-test-public">
             <Input
-              id="paystack-public"
-              value={publicKey}
-              placeholder="pk_live_xxxxxxxx"
-              onChange={(event) => setPublicKey(event.target.value)}
+              id="paystack-test-public"
+              value={testPublic}
+              placeholder="pk_test_xxxxxxxx"
+              onChange={(event) => setTestPublic(event.target.value)}
             />
           </Field>
           <Field
-            label="Secret key"
-            htmlFor="paystack-secret"
+            label="Test secret key"
+            htmlFor="paystack-test-secret"
+            hint={status.data?.test_has_secret ? 'Leave blank to keep the current secret.' : undefined}
+          >
+            <PasswordInput
+              id="paystack-test-secret"
+              value={testSecret}
+              placeholder={status.data?.test_has_secret ? '••••••••  (unchanged)' : 'sk_test_xxxxxxxx'}
+              onChange={(event) => setTestSecret(event.target.value)}
+            />
+          </Field>
+          <Field label="Live public key" htmlFor="paystack-live-public">
+            <Input
+              id="paystack-live-public"
+              value={livePublic}
+              placeholder="pk_live_xxxxxxxx"
+              onChange={(event) => setLivePublic(event.target.value)}
+            />
+          </Field>
+          <Field
+            label="Live secret key"
+            htmlFor="paystack-live-secret"
             hint={status.data?.has_secret ? 'Leave blank to keep the current secret.' : undefined}
           >
             <PasswordInput
-              id="paystack-secret"
-              value={secretKey}
+              id="paystack-live-secret"
+              value={liveSecret}
               placeholder={status.data?.has_secret ? '••••••••  (unchanged)' : 'sk_live_xxxxxxxx'}
-              onChange={(event) => setSecretKey(event.target.value)}
+              onChange={(event) => setLiveSecret(event.target.value)}
             />
           </Field>
         </div>
