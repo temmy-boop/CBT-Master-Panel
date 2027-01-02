@@ -23,7 +23,7 @@ Any single `BLOCKED`, `NOT VERIFIED`, or failed check means **NO-GO**. Default s
 | G2 | Independent backup integrity | Logical export re-read; SHA-256 manifest verified. Must be understood as logical, not physical. | **VERIFIED (refreshed 2027-01-01)** — durable 38-file data-only snapshot at `.stage0-backup/2027-01-01T14-14-22-481Z/` (36 tables, 44 rows), manifest `7C4401C6…0288`; earlier `%TEMP%` 57-file export was removed by temp cleanup (its manifest `CC8360B2…E424` remains documented). | Satisfied (evidence only) |
 | G3 | Staging restore | Separate Supabase project restored from verified backup. Management API returned `403 Forbidden`; no Docker/Podman; stored PATs now return `HTTP 401`. | **BLOCKED** — see `docs/stage0-unblock-plan.md` §3 | **NO-GO** |
 | G4 | Staging smoke test | Full app smoke test on restored staging per `docs/backup-restore-runbook.md`. | **BLOCKED** (depends on G3) | **NO-GO** |
-| G5 | Migration-history parity | Remote app history `[]`; `supabase_migrations.schema_migrations` absent; internal platform histories only. Reconciliation strategy approved. | **NOT VERIFIED** | **NO-GO** |
+| G5 | Migration-history parity | Remote app history `[]`; `supabase_migrations.schema_migrations` absent; internal platform histories only. Reconciliation strategy approved by owner on 2027-01-02 (see `docs/stage0-unblock-plan.md` §3 G5); execution still pending G3 staging. | **STRATEGY APPROVED / NOT EXECUTED** | Satisfied as plan; execution blocked by G3 |
 | G6 | Schema drift reconciled | 10 missing RPCs, `applications.admission_notice_sent_at`, `message_log_created_idx` documented; additive repair pack prepared. | **VERIFIED (report) / NOT APPLIED** | Ready only with G1–G5 |
 | G7 | Local static safety checks | All eleven `check-*.cjs` scripts PASS. | **VERIFIED** — run `node scripts/stage1-preflight.cjs` | Satisfied |
 | G8 | Additive-only migrations | Steps 1–4, 6–10 contain no destructive DDL and no source-table mutation; Step 5 is frontend only. | **VERIFIED by static checks + review** | Satisfied |
@@ -35,7 +35,7 @@ Any single `BLOCKED`, `NOT VERIFIED`, or failed check means **NO-GO**. Default s
 | G15 | Staging QA gate | `scripts/stage1-qa-integrity-checks.sql` §1–12 pass; smoke S1–S11 pass. | **NOT RUN** — staging restore blocked (see G3) | **NO-GO** |
 | G14 | Explicit apply confirmation | Written scope such as “Apply Steps 2–10 to production”. | **NOT GIVEN** | **NO-GO** |
 
-**Final gate result:** **NO-GO**. Blockers: G1, G3, G4, G5, G13, G14, G15.
+**Final gate result:** **NO-GO**. Blockers: G1 (deferred), G3 (deferred), G4, G13, G14, G15. G5 strategy approved, execution awaits G3.
 
 ---
 

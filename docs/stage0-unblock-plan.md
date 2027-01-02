@@ -70,11 +70,14 @@ Facts: local repo has 39 baseline versions + 9 prepared Stage 1 versions. Remote
 
 ---
 
-## 4) What happens next
+## 4) Owner decisions recorded (2027-01-02)
 
-Tell me which of these you want to authorize:
-1. Generate the fresh Supabase PAT and enable PITR (G1) in the dashboard.
-2. Which staging route (A: Supabase staging project, or B: local Docker/Postgres) for G3.
-3. Whether you approve the G5 baseline-first migration-history reconciliation strategy.
+| Gate | Decision | Effect |
+|---|---|---|
+| G1 — PITR / proven restore point | **DEFERRED** by owner | No PITR purchase or dashboard backup change. G1 remains NO-GO. |
+| G3 — Staging restore | **DEFERRED** by owner | No staging project created, no Docker installed. G3, G4 and G15 remain NO-GO. |
+| G5 — Migration-history parity | **STRATEGY APPROVED** by owner | Baseline-first reconciliation (39 known-applied baseline versions → 9 prepared Stage 1 packs, one at a time, never `supabase db push` on production) is approved as the plan; **not executed** because staging (G3) is deferred. |
 
-No DB change will be made until G1–G5, G13–G15 and your explicit apply confirmation are all satisfied.
+**Current status:** Stage 0 remains **NO-GO** — no production schema, RLS, RPC, table or policy change; no new Supabase project or paid add-on. The `/admin/migration` surface stays hidden behind `STAGE0_APPROVED = false`.
+
+**To resume later:** authorize G1 and G3, supply a fresh owner PAT, then execute G5 + G4/G15 on staging, name an operator/freeze (G13), and give explicit written production apply confirmation (G14).
